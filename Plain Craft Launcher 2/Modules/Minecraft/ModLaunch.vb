@@ -548,7 +548,7 @@ NextInner:
         '填入方式：环境变量 PCL_MS_CLIENT_ID，或 ModSecret.vb 开头的 OAuthClientId。
         If String.IsNullOrEmpty(OAuthClientId) Then
             Throw New Exception("当前为开源构建，未内置微软正版登录的 Client ID，无法进行正版验证。" & vbCrLf &
-                "请自行向微软申请 Azure 应用（账户类型选“仅个人 Microsoft 帐户”，开启公共客户端流），" & vbCrLf &
+                "请自行向微软申请 Azure 应用（账户类型选[仅个人 Microsoft 帐户]，开启公共客户端流），" & vbCrLf &
                 "然后设置环境变量 PCL_MS_CLIENT_ID，或在 ModSecret.vb 开头填入 OAuthClientId。")
         End If
         '检查是否已经登录完成

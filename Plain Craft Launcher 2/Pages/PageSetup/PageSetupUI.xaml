@@ -90,6 +90,20 @@
                             <local:MyRadioBox local:SettingService.Key="UiLauncherTheme" local:SettingService.Value="14" 
                                               Grid.Column="5" Grid.Row="2" Text="自定义" x:Name="RadioLauncherTheme14" IsEnabled="False" ToolTip="需要解锁五个隐藏主题" ToolTipService.ShowOnDisabled="True" />
                         </Grid>
+                        <Grid Height="35" Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="窗口特效" Margin="0,0,20,0"
+                                       ToolTip="亚克力 / 毛玻璃需要 Windows 10 1809 及以上，Mica 需要 Windows 11。若系统不支持会自动降级。" />
+                            <local:MyComboBox Grid.Column="1" x:Name="ComboWindowEffect" local:SettingService.Key="UiWindowEffect" VerticalAlignment="Center">
+                                <local:MyComboBoxItem Content="关闭" />
+                                <local:MyComboBoxItem Content="亚克力（推荐）" IsSelected="True" />
+                                <local:MyComboBoxItem Content="Mica 云母（Windows 11）" />
+                                <local:MyComboBoxItem Content="毛玻璃" />
+                            </local:MyComboBox>
+                        </Grid>
                         <local:MyCheckBox local:SettingService.Key="UiLauncherLogo" Text="打开启动器时显示 PCL 图标" Margin="-1,0,0,1" Height="22" />
                     </StackPanel>
                     <Border Background="#DDDDDDDD" Margin="-8,23,-5,28" CornerRadius="4" Name="PanLauncherHide" Visibility="Collapsed">

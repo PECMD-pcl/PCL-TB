@@ -357,6 +357,9 @@ Public Class FormMain
     Private Sub FormMain_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         ApplicationStartTick = GetTimeMs()
         Handle = New WindowInteropHelper(Me).Handle
+        '【PCL TB】窗口特效与 Snap 分屏（DWM 调用均有异常保护，失败时静默降级）
+        ModWindowBackdrop.EnableSnap(Handle)
+        ModWindowBackdrop.Apply(Handle)
         '读取设置
         UpdateBackgroundAndTitleBar()
         PageSetupUI.HiddenRefresh()
@@ -675,7 +678,7 @@ Public Class FormMain
         PanForm.Height = BorderForm.ActualHeight + 0.001
         PanMain.Width = PanForm.Width
         PanMain.Height = Math.Max(0, PanForm.Height - PanTitle.ActualHeight)
-        If WindowState = WindowState.Maximized Then WindowState = WindowState.Normal '修复 #1938
+        '【PCL TB】不再强制退出最大化，以兼容 Win11 Snap 分屏
     End Sub
 
     '最小化
@@ -1126,6 +1129,11 @@ Public Class FormMain
     '接受到 Windows 窗体事件
     Public IsSystemTimeChanged As Boolean = False
     Private Function WndProc(hwnd As IntPtr, msg As Integer, wParam As IntPtr, lParam As IntPtr, ByRef handled As Boolean) As IntPtr
+        '【PCL TB】Snap 最大化时限制到显示器工作区，避免盖住任务栏
+        If msg = &H24 Then
+            If ModWindowBackdrop.OnGetMinMaxInfo(hwnd, lParam) Then handled = True
+            Return IntPtr.Zero
+        End If
         If msg = 30 Then
             Dim NowDate = Date.Now
             If NowDate.Date = ApplicationOpenTime.Date Then

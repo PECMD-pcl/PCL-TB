@@ -357,8 +357,6 @@ Public Class FormMain
     Private Sub FormMain_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         ApplicationStartTick = GetTimeMs()
         Handle = New WindowInteropHelper(Me).Handle
-        '【PCL TB】应用亚克力半透明背景（仅合成层效果，不改窗口样式与控件）
-        ModBackdrop.Apply(Handle)
         '读取设置
         UpdateBackgroundAndTitleBar()
         PageSetupUI.HiddenRefresh()

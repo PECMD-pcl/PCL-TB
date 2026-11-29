@@ -15,7 +15,7 @@ Public Class PageSetupNetwork
         TextProxyAddress.Text = Settings.Get(Of String)("NetworkProxyAddress")
         TextProxyUser.Text = Settings.Get(Of String)("NetworkProxyUser")
         TextProxyPassword.Password = Settings.Get(Of String)("NetworkProxyPassword")
-        CheckDoh.IsChecked = Settings.Get(Of Boolean)("NetworkEnableDoh")
+        CheckDoh.Checked = Settings.Get(Of Boolean)("NetworkEnableDoh")
     End Sub
 
     Private Sub BtnApply_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnApply.Click
@@ -29,7 +29,7 @@ Public Class PageSetupNetwork
         Settings.Set("NetworkProxyAddress", Addr)
         Settings.Set("NetworkProxyUser", TextProxyUser.Text.Trim())
         Settings.Set("NetworkProxyPassword", TextProxyPassword.Password)
-        Settings.Set("NetworkEnableDoh", CheckDoh.IsChecked)
+        Settings.Set("NetworkEnableDoh", CheckDoh.Checked)
         Hint("网络设置已保存。" & If(T = 2, "代理将在下次网络请求时生效。", "重启启动器后完全生效。"), HintType.Green)
     End Sub
 

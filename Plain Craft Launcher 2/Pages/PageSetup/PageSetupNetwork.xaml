@@ -23,7 +23,7 @@
                         <local:MyRadioButton x:Name="RadioProxy2" Tag="2" Text="自定义" />
                     </StackPanel>
                     <TextBlock Grid.Row="2" Text="代理地址（如 127.0.0.1:7890 或 http://127.0.0.1:7890）" FontSize="13" Margin="0,0,0,6" />
-                    <TextBox Grid.Row="3" x:Name="TextProxyAddress" Height="32" FontSize="13" Margin="0,0,0,12" VerticalContentAlignment="Center" />
+                    <local:MyTextBox Grid.Row="3" x:Name="TextProxyAddress" Height="32" FontSize="13" Margin="0,0,0,12" VerticalContentAlignment="Center" ShowValidateResult="False" />
                     <Grid Grid.Row="4" Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -31,7 +31,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Margin="0,0,10,0">
                             <TextBlock Text="用户名（可选）" FontSize="13" Margin="0,0,0,6" />
-                            <TextBox x:Name="TextProxyUser" Height="32" FontSize="13" VerticalContentAlignment="Center" />
+                            <local:MyTextBox x:Name="TextProxyUser" Height="32" FontSize="13" VerticalContentAlignment="Center" ShowValidateResult="False" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="10,0,0,0">
                             <TextBlock Text="密码（可选）" FontSize="13" Margin="0,0,0,6" />
@@ -45,7 +45,7 @@
             <local:MyCard Margin="15,0,15,15" Title="DNS">
                 <Grid Margin="25,40,23,18">
                     <StackPanel>
-                        <CheckBox x:Name="CheckDoh" Content="启用 DNS over HTTPS（DoH，需重启启动器生效）" FontSize="13" />
+                        <local:MyCheckBox x:Name="CheckDoh" Text="启用 DNS over HTTPS（DoH，需重启启动器生效）" FontSize="13" />
                         <TextBlock Text="DoH 通过 HTTPS 查询 DNS，可防止 DNS 污染与劫持。当前版本为实验性功能。" FontSize="12"
                                    Foreground="{StaticResource ColorBrushGray1}" Margin="0,8,0,0" TextWrapping="Wrap" />
                     </StackPanel>

@@ -1,5 +1,4 @@
 Imports System.IO
-Imports System.Windows.Documents
 Imports System.Windows.Threading
 Imports Microsoft.Win32
 
@@ -96,7 +95,7 @@ Public Class PageOtherGameLog
     Private Sub SelectWatcher(W As ModWatcher.Watcher)
         CurrentWatcher = W
         LastLogCount = -1
-        RtLog.Document.Blocks.Clear()
+        RtLog.Text = ""
         If W Is Nothing Then
             LabStats.Text = "未选择游戏进程"
             Return
@@ -130,42 +129,27 @@ Public Class PageOtherGameLog
             End If
             LastLogCount = Cnt
             LabStats.Text = $"PID {If(CurrentWatcher.GameProcess, Nothing)?.Id}　|　共 {Cnt} 行日志（最多保留 {MaxLines} 行）"
-            If CheckAutoScroll.IsChecked Then
+            If CheckAutoScroll.Checked Then
                 RtLog.ScrollToEnd()
             End If
         End If
     End Sub
 
     Private Sub AppendAllLogs()
-        RtLog.Document.Blocks.Clear()
-        If CurrentWatcher Is Nothing Then Return
-        For Each Line In CurrentWatcher.LatestLog.ToArray()
-            AppendLogLine(Line)
-        Next
+        If CurrentWatcher Is Nothing Then RtLog.Text = "" : Return
+        RtLog.Text = String.Join(vbCrLf, CurrentWatcher.LatestLog.ToArray())
         LastLogCount = CurrentWatcher.LatestLog.Count
     End Sub
 
-    ''' <summary>按日志级别着色追加一行。</summary>
+    ''' <summary>追加一行日志（MyTextBox 纯文本，保持行数上限）。</summary>
     Private Sub AppendLogLine(Text As String)
         If Text Is Nothing Then Return
-        Dim Color As Color = New MyColor("#424242")
-        Dim Lower = Text.ToLowerInvariant()
-        If Lower.Contains("/error") OrElse Lower.Contains("[error]") OrElse Lower.Contains("exception") OrElse Lower.Contains("crash") Then
-            Color = New MyColor("#B71C1C")
-        ElseIf Lower.Contains("/warn") OrElse Lower.Contains("[warn") Then
-            Color = New MyColor("#E65100")
-        ElseIf Lower.Contains("/fatal") OrElse Lower.Contains("[fatal") Then
-            Color = New MyColor("#880E4F")
-        ElseIf Lower.Contains("/debug") OrElse Lower.Contains("[debug") Then
-            Color = New MyColor("#909090")
-        End If
-        Dim Para As New Paragraph With {.Margin = New Thickness(0, 0, 0, 1)}
-        Para.Inlines.Add(New Run(Text) With {.Foreground = New SolidColorBrush(Color)})
-        RtLog.Document.Blocks.Add(Para)
-        '行数上限，移除最旧
-        While RtLog.Document.Blocks.Count > MaxLines
-            RtLog.Document.Blocks.Remove(RtLog.Document.Blocks.FirstBlock)
+        Dim Lines = RtLog.Text.Split({vbCrLf, vbLf}, StringSplitOptions.None).ToList()
+        Lines.Add(Text)
+        While Lines.Count > MaxLines
+            Lines.RemoveAt(0)
         End While
+        RtLog.Text = String.Join(vbCrLf, Lines)
     End Sub
 
 #End Region

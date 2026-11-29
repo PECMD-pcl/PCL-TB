@@ -37,13 +37,13 @@
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock x:Name="LabStats" Text="未选择游戏进程" FontSize="12" Foreground="{StaticResource ColorBrushGray1}" />
-                        <CheckBox x:Name="CheckAutoScroll" Content="自动滚动" IsChecked="True" Margin="20,0,0,0" VerticalAlignment="Center" />
+                        <local:MyCheckBox x:Name="CheckAutoScroll" Text="自动滚动" Checked="True" Margin="20,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
-                    <RichTextBox Grid.Row="1" x:Name="RtLog" IsReadOnly="True" Height="420"
-                                 FontFamily="Consolas" FontSize="12" Background="#F8F8F8"
-                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                        <FlowDocument />
-                    </RichTextBox>
+                    <local:MyTextBox Grid.Row="1" x:Name="RtLog" IsReadOnly="True" IsUndoEnabled="False"
+                                     AcceptsReturn="True" Height="420" FontFamily="Consolas" FontSize="12"
+                                     TextWrapping="NoWrap" HasBackground="False" BorderThickness="0"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     Padding="6,4" />
                 </Grid>
             </local:MyCard>
         </StackPanel>

@@ -17,8 +17,9 @@ Public Class PageOtherDatapack
 
     Private ReadOnly Property CurrentSavePath As String
         Get
-            If ComboSaves.SelectedValue Is Nothing Then Return ""
-            Return DirectCast(ComboSaves.SelectedValue, String)
+            If ComboSaves.SelectedItem Is Nothing Then Return ""
+            Dim Item = TryCast(ComboSaves.SelectedItem, MyComboBoxItem)
+            Return If(Item Is Nothing, "", If(Item.Tag Is Nothing, "", DirectCast(Item.Tag, String)))
         End Get
     End Property
 
@@ -54,13 +55,16 @@ Public Class PageOtherDatapack
         Dim SelectedPath = CurrentSavePath
         For Each D In Directory.GetDirectories(SaveFolder)
             If Not File.Exists(IO.Path.Combine(D, "level.dat")) Then Continue For
-            ComboSaves.Items.Add(New With {.Key = IO.Path.GetFileName(D), .Value = D})
+            ComboSaves.Items.Add(New MyComboBoxItem With {.Content = IO.Path.GetFileName(D), .Tag = D})
         Next
         If ComboSaves.Items.Count > 0 Then
             '恢复上次选择
             If SelectedPath <> "" Then
                 For Each it In ComboSaves.Items
-                    If DirectCast(it.Value, String) = SelectedPath Then ComboSaves.SelectedItem = it : Exit For
+                    Dim Cb = TryCast(it, MyComboBoxItem)
+                    If Cb IsNot Nothing AndAlso Cb.Tag IsNot Nothing AndAlso DirectCast(Cb.Tag, String) = SelectedPath Then
+                        ComboSaves.SelectedItem = it : Exit For
+                    End If
                 Next
             End If
             If ComboSaves.SelectedIndex < 0 Then ComboSaves.SelectedIndex = 0

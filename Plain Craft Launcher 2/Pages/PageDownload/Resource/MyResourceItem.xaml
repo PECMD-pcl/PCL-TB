@@ -82,7 +82,7 @@
     </Grid>
     <!--【PCL TB】收藏按钮：置于卡片右上角，独立于下边栏，保证可点击 -->
     <local:MyIconButton x:Name="BtnFavorite" HorizontalAlignment="Right" VerticalAlignment="Top"
-                        Width="26" Height="26" Margin="0,3,6,0" Panel.ZIndex="10"
+                        Width="30" Height="30" Margin="0,2,4,0" Panel.ZIndex="10"
                         ToolTip="收藏" LogoScale="0.82"
                         Logo="M512 128l118 239 264 38-191 186 45 263L512 748 284 854l45-263L138 405l264-38z" />
 </Grid>

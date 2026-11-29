@@ -71,7 +71,7 @@ Public Class MyResourceItem
             Return
         End If
         Dim IsFav = ModFavorite.Contains(Project)
-        BtnFavorite.Theme = If(IsFav, MyIconButton.Themes.Color, MyIconButton.Themes.Black)
+        BtnFavorite.Theme = If(IsFav, MyIconButton.Themes.Red, MyIconButton.Themes.Color)
         BtnFavorite.ToolTip = If(IsFav, "取消收藏", "收藏")
     End Sub
 

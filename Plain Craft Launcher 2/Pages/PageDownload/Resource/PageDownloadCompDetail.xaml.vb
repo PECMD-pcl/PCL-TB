@@ -81,7 +81,8 @@ Public Class PageDownloadResourceDetail
     Private Function GetResults() As List(Of ResourceVersion)
         Dim Results As List(Of ResourceVersion) = ResourceFileLoader.Output
         Select Case TargetResourceType
-            Case ResourceTypes.Any
+            Case ResourceTypes.Any, ResourceTypes.Map
+                '【PCL TB】Map(世界)资源在 Modrinth 实为 Mod 类型，不能按 Map 过滤，否则版本列表为空
                 Results = Results.Where(Function(r) r.ResourceType <> ResourceTypes.Plugin).ToList
             Case ResourceTypes.Shader, ResourceTypes.ResourcePack
                 '不筛选光影和资源包，否则原版光影会因为是资源包格式而被过滤（#6473）

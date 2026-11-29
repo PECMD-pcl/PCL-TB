@@ -90,6 +90,8 @@ Public Class MyResourceItem
     '触发点击事件
     Public Event Click(sender As Object, e As MouseButtonEventArgs)
     Private Sub Button_MouseUp(sender As Object, e As MouseButtonEventArgs) Handles Me.PreviewMouseLeftButtonUp
+        '【PCL TB】点在收藏按钮上时跳过卡片点击，避免打开详情页
+        If BtnFavorite.IsMouseOver Then Return
         If IsMouseDown Then
             RaiseEvent Click(sender, e)
             If e.Handled Then Return
@@ -147,6 +149,7 @@ Public Class MyResourceItem
     '鼠标点击判定
     Private IsMouseDown As Boolean = False
     Private Sub Button_MouseDown(sender As Object, e As MouseButtonEventArgs) Handles Me.PreviewMouseLeftButtonDown
+        If BtnFavorite.IsMouseOver Then Return
         If IsMouseOver AndAlso CanInteraction Then IsMouseDown = True
     End Sub
     Private Sub Button_MouseLeave(sender As Object, e As Object) Handles Me.MouseLeave, Me.PreviewMouseLeftButtonUp

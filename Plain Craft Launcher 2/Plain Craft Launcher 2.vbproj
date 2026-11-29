@@ -269,6 +269,13 @@
     <Compile Include="Pages\PageDownload\Resource\PageDownloadShader.xaml.vb">
       <DependentUpon>PageDownloadShader.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageDownload\Resource\PageDownloadWorld.xaml.vb">
+      <DependentUpon>PageDownloadWorld.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageDownload\Resource\PageDownloadFavorite.xaml.vb">
+      <DependentUpon>PageDownloadFavorite.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\ModFavorite.vb" />
     <Compile Include="Pages\PageDownload\Resource\PageDownloadResourcePack.xaml.vb">
       <DependentUpon>PageDownloadResourcePack.xaml</DependentUpon>
     </Compile>
@@ -546,6 +553,14 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\PageDownload\Resource\PageDownloadShader.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PageDownload\Resource\PageDownloadWorld.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\PageDownload\Resource\PageDownloadFavorite.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

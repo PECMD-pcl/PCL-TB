@@ -491,6 +491,8 @@ EndHint:
     Public FrmDownloadPack As PageDownloadPack
     Public FrmDownloadDataPack As PageDownloadDataPack
     Public FrmDownloadShader As PageDownloadShader
+    Public FrmDownloadWorld As PageDownloadWorld
+    Public FrmDownloadFavorite As PageDownloadFavorite
     Public FrmDownloadResourcePack As PageDownloadResourcePack
 
     '设置页面声明

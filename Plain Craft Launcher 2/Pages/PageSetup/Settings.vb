@@ -42,6 +42,7 @@ Public Class Settings
         New Setting("NetworkProxyUser", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("NetworkProxyPassword", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("NetworkEnableDoh", False, Source:=Sources.Registry),
+        New Setting("ResourceFavorites", "", Source:=Sources.Registry),
         New Setting("SystemSystemUpdate", 0),
         New Setting("SystemSystemActivity", 0),
         New Setting("SystemSystemTelemetry", True, Source:=Sources.Registry),

@@ -61,6 +61,30 @@ Public Class MyResourceItem
 
 #End Region
 
+#Region "收藏"
+
+    '【PCL TB】收藏按钮：按当前收藏状态显示配色，点击切换
+    Private Sub RefreshFavorite()
+        Dim Project = TryCast(Tag, ResourceProject)
+        If Project Is Nothing Then
+            BtnFavorite.Visibility = Visibility.Collapsed
+            Return
+        End If
+        Dim IsFav = ModFavorite.Contains(Project)
+        BtnFavorite.Theme = If(IsFav, MyIconButton.Themes.Color, MyIconButton.Themes.Black)
+        BtnFavorite.ToolTip = If(IsFav, "取消收藏", "收藏")
+    End Sub
+
+    Private Sub BtnFavorite_Click(sender As Object, e As EventArgs) Handles BtnFavorite.Click
+        Dim Project = TryCast(Tag, ResourceProject)
+        If Project Is Nothing Then Return
+        Dim IsFav = ModFavorite.Toggle(Project)
+        RefreshFavorite()
+        Hint(If(IsFav, "已收藏", "已取消收藏"), HintType.Green)
+    End Sub
+
+#End Region
+
 #Region "点击"
 
     '触发点击事件
@@ -104,6 +128,11 @@ Public Class MyResourceItem
                 Case FormMain.PageSubType.DownloadShader
                     TargetType = ResourceTypes.Shader
                     TargetInstance = FrmDownloadShader.Content.Loader.Input.GameVersion
+                Case FormMain.PageSubType.DownloadWorld
+                    TargetType = ResourceTypes.Map
+                    TargetInstance = FrmDownloadWorld.Content.Loader.Input.GameVersion
+                Case FormMain.PageSubType.DownloadFavorite
+                    TargetType = ResourceTypes.Any
             End Select
         Else
             '从详情页进入（查看前置）
@@ -211,4 +240,8 @@ Public Class MyResourceItem
         End If
     End Sub
 
+
+    Private Sub MyResourceItem_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
+        RefreshFavorite()
+    End Sub
 End Class

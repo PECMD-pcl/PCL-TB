@@ -21,7 +21,7 @@ Public Class PageDownloadLeft
     ''' <summary>
     ''' 勾选事件改变页面。
     ''' </summary>
-    Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemInstall.Check, ItemMod.Check, ItemPack.Check, ItemResourcePack.Check, ItemShader.Check, ItemDataPack.Check
+    Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemInstall.Check, ItemMod.Check, ItemPack.Check, ItemResourcePack.Check, ItemShader.Check, ItemDataPack.Check, ItemWorld.Check, ItemFavorite.Check
         '尚未初始化控件属性时，sender.Tag 为 Nothing，会导致切换到页面 0
         '若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         If sender.Tag IsNot Nothing Then PageChange(Val(sender.Tag))
@@ -45,6 +45,12 @@ Public Class PageDownloadLeft
             Case FormMain.PageSubType.DownloadShader
                 If FrmDownloadShader Is Nothing Then FrmDownloadShader = New PageDownloadShader
                 Return FrmDownloadShader
+            Case FormMain.PageSubType.DownloadWorld
+                If FrmDownloadWorld Is Nothing Then FrmDownloadWorld = New PageDownloadWorld
+                Return FrmDownloadWorld
+            Case FormMain.PageSubType.DownloadFavorite
+                If FrmDownloadFavorite Is Nothing Then FrmDownloadFavorite = New PageDownloadFavorite
+                Return FrmDownloadFavorite
             Case FormMain.PageSubType.DownloadDataPack
                 If FrmDownloadDataPack Is Nothing Then FrmDownloadDataPack = New PageDownloadDataPack
                 Return FrmDownloadDataPack
@@ -147,6 +153,16 @@ Public Class PageDownloadLeft
                     FrmDownloadDataPack.PageLoaderRestart()
                 End If
                 ItemDataPack.Checked = True
+            Case FormMain.PageSubType.DownloadWorld
+                If FrmDownloadWorld IsNot Nothing Then
+                    FrmDownloadWorld.Content.Storage = New ResourceSearcher.SearchResult
+                    FrmDownloadWorld.Content.Page = 0
+                    FrmDownloadWorld.PageLoaderRestart()
+                End If
+                ItemWorld.Checked = True
+            Case FormMain.PageSubType.DownloadFavorite
+                If FrmDownloadFavorite IsNot Nothing Then FrmDownloadFavorite.Refresh()
+                ItemFavorite.Checked = True
         End Select
         Hint("正在刷新……", Log:=False)
     End Sub

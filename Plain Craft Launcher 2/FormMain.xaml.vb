@@ -678,7 +678,15 @@ Public Class FormMain
         PanMain.Width = PanForm.Width
         PanMain.Height = Math.Max(0, PanForm.Height - PanTitle.ActualHeight)
         '【PCL TB】允许最大化，以兼容 Win11 Snap 分屏
-        PanBack.Margin = If(WindowState = WindowState.Maximized, New Thickness(0), New Thickness(10))
+        '【PCL TB】Snap 半屏时窗口贴边，也需去掉透明边距，避免露出后面的窗口
+        Dim WorkArea = ModSnap.GetWorkAreaDip(Handle)
+        Dim IsSnapState = WindowState = WindowState.Maximized OrElse
+                          (Not WorkArea.IsEmpty AndAlso
+                           (Math.Abs(Left - WorkArea.Left) <= 4 OrElse
+                            Math.Abs(Top - WorkArea.Top) <= 4 OrElse
+                            Math.Abs(Left + Width - WorkArea.Right) <= 4 OrElse
+                            Math.Abs(Top + Height - WorkArea.Bottom) <= 4))
+        PanBack.Margin = If(IsSnapState, New Thickness(0), New Thickness(10))
     End Sub
 
     '最小化
@@ -1129,6 +1137,11 @@ Public Class FormMain
     '接受到 Windows 窗体事件
     Public IsSystemTimeChanged As Boolean = False
     Private Function WndProc(hwnd As IntPtr, msg As Integer, wParam As IntPtr, lParam As IntPtr, ByRef handled As Boolean) As IntPtr
+        '【PCL TB】隐藏 WS_THICKFRAME 带来的非客户区，避免 Snap 后窗口偏移露底
+        If msg = &H83 Then
+            If ModSnap.OnNcCalcSize(wParam) Then handled = True
+            Return IntPtr.Zero
+        End If
         '【PCL TB】Snap 最大化贴合工作区，避免盖住任务栏
         If msg = &H24 Then
             If ModSnap.OnGetMinMaxInfo(hwnd, lParam) Then handled = True

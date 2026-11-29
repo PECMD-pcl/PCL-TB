@@ -19,6 +19,7 @@ Module ModSnap
     Private Const SWP_NOZORDER As Integer = &H4
     Private Const SWP_NOACTIVATE As Integer = &H10
     Private Const SWP_FRAMECHANGED As Integer = &H20
+    Private Const WM_NCCALCSIZE As Integer = &H83
 
     <StructLayout(LayoutKind.Sequential)>
     Private Structure PointApi
@@ -94,6 +95,32 @@ Module ModSnap
             Logger.Warn(ex, "[Snap] 启用分屏失败")
         End Try
     End Sub
+
+    ''' <summary>
+    ''' 获取窗口所在显示器的工作区（已转换为 WPF DIP），多显示器场景下比主屏更准确。
+    ''' </summary>
+    Public Function GetWorkAreaDip(hWnd As IntPtr) As Rect
+        Try
+            Dim Monitor = MonitorFromWindow(hWnd, 2)
+            Dim MI As New MonitorInfo With {.Size = Marshal.SizeOf(GetType(MonitorInfo))}
+            If GetMonitorInfo(Monitor, MI) Then
+                Return New Rect(GetWPFSize(MI.WorkArea.Left), GetWPFSize(MI.WorkArea.Top),
+                                GetWPFSize(MI.WorkArea.Right - MI.WorkArea.Left),
+                                GetWPFSize(MI.WorkArea.Bottom - MI.WorkArea.Top))
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "[Snap] 读取显示器工作区失败")
+        End Try
+        Return Rect.Empty
+    End Function
+
+    ''' <summary>
+    ''' 处理 WM_NCCALCSIZE：WS_THICKFRAME 会带来标准非客户区边框，
+    ''' 无边框窗口需把客户区扩展为整个窗口，否则 Snap 后内容会偏移、露出后面的窗口。
+    ''' </summary>
+    Public Function OnNcCalcSize(wParam As IntPtr) As Boolean
+        Return wParam <> IntPtr.Zero
+    End Function
 
     ''' <summary>
     ''' 处理 WM_GETMINMAXINFO：把最大化尺寸限制在显示器工作区内，避免无边框窗口盖住任务栏。

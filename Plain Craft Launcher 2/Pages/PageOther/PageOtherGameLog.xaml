@@ -14,13 +14,13 @@
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                     </Grid.ColumnDefinitions>
-                    <local:MyButton Grid.Column="0" MinWidth="110" Text="刷新列表" Padding="13,0" Margin="0,0,16,0"
+                    <local:MyButton Height="35" Grid.Column="0" MinWidth="110" Text="刷新列表" Padding="13,0" Margin="0,0,16,0"
                                     HorizontalAlignment="Left" x:Name="BtnRefresh" ColorType="Highlight" />
-                    <local:MyButton Grid.Column="1" MinWidth="110" Text="导出日志" Padding="13,0" Margin="0,0,16,0"
+                    <local:MyButton Height="35" Grid.Column="1" MinWidth="110" Text="导出日志" Padding="13,0" Margin="0,0,16,0"
                                     HorizontalAlignment="Left" x:Name="BtnExport" />
-                    <local:MyButton Grid.Column="2" MinWidth="110" Text="线程栈" Padding="13,0" Margin="0,0,16,0"
+                    <local:MyButton Height="35" Grid.Column="2" MinWidth="110" Text="线程栈" Padding="13,0" Margin="0,0,16,0"
                                     HorizontalAlignment="Left" x:Name="BtnJstack" />
-                    <local:MyButton Grid.Column="3" MinWidth="110" Text="结束游戏" Padding="13,0"
+                    <local:MyButton Height="35" Grid.Column="3" MinWidth="110" Text="结束游戏" Padding="13,0"
                                     HorizontalAlignment="Left" x:Name="BtnKill" />
                 </Grid>
             </local:MyCard>

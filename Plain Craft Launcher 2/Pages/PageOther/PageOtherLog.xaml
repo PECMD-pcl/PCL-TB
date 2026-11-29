@@ -13,11 +13,11 @@
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                     </Grid.ColumnDefinitions>
-                    <local:MyButton Grid.Column="0" MinWidth="120" Text="打开日志文件夹" Padding="13,0" Margin="0,0,16,0"
+                    <local:MyButton Height="35" Grid.Column="0" MinWidth="120" Text="打开日志文件夹" Padding="13,0" Margin="0,0,16,0"
                                     HorizontalAlignment="Left" x:Name="BtnOpenFolder" ColorType="Highlight" />
-                    <local:MyButton Grid.Column="1" MinWidth="120" Text="导出全部 (zip)" Padding="13,0" Margin="0,0,16,0"
+                    <local:MyButton Height="35" Grid.Column="1" MinWidth="120" Text="导出全部 (zip)" Padding="13,0" Margin="0,0,16,0"
                                     HorizontalAlignment="Left" x:Name="BtnExportAll" />
-                    <local:MyButton Grid.Column="2" MinWidth="110" Text="刷新列表" Padding="13,0"
+                    <local:MyButton Height="35" Grid.Column="2" MinWidth="110" Text="刷新列表" Padding="13,0"
                                     HorizontalAlignment="Left" x:Name="BtnRefresh" />
                 </Grid>
             </local:MyCard>

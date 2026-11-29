@@ -68,6 +68,7 @@ Public Class PageOtherDatapack
                 Next
             End If
             If ComboSaves.SelectedIndex < 0 Then ComboSaves.SelectedIndex = 0
+            RefreshComboContent()
             LoadPacks()
         Else
             PanPacks.Children.Clear()
@@ -77,7 +78,15 @@ Public Class PageOtherDatapack
     End Sub
 
     Private Sub ComboSaves_SelectionChanged(sender As Object, e As SelectionChangedEventArgs)
+        RefreshComboContent()
         If IsLoadedOnce Then LoadPacks()
+    End Sub
+
+    ''' <summary>MyComboBox 需手动同步 ContentPresenter，否则选中项文字不会显示。</summary>
+    Private Sub RefreshComboContent()
+        If ComboSaves.ContentPresenter Is Nothing OrElse ComboSaves.SelectedItem Is Nothing Then Return
+        Dim Item = TryCast(ComboSaves.SelectedItem, MyComboBoxItem)
+        If Item IsNot Nothing Then ComboSaves.ContentPresenter.Content = Item.Content
     End Sub
 
 #End Region

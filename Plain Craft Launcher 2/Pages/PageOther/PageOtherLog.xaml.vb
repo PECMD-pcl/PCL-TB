@@ -96,7 +96,7 @@ Public Class PageOtherLog
 
     Private Sub OpenInExplorer(Path As String)
         Try
-            If File.Exists(Path) Then OpenExplorer("/select,""" & Path & """")
+            If File.Exists(Path) Then OpenExplorer(Path)
         Catch ex As Exception
             Hint("打开失败", HintType.Red)
         End Try
@@ -104,7 +104,7 @@ Public Class PageOtherLog
 
     Private Sub BtnOpenFolder_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenFolder.Click
         Try
-            If Directory.Exists(LogFolder) Then OpenExplorer(LogFolder) Else Hint("日志文件夹不存在", HintType.Blue)
+            If Directory.Exists(LogFolder) Then OpenExplorer(LogFolder.TrimEnd("\") & "\") Else Hint("日志文件夹不存在", HintType.Blue)
         Catch ex As Exception
             Hint("打开失败", HintType.Red)
         End Try

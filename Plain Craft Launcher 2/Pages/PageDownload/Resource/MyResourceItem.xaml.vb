@@ -64,7 +64,7 @@ Public Class MyResourceItem
 #Region "收藏"
 
     '【PCL TB】收藏按钮：按当前收藏状态显示配色，点击切换
-    Private Sub RefreshFavorite()
+    Public Sub RefreshFavorite()
         Dim Project = TryCast(Tag, ResourceProject)
         If Project Is Nothing Then
             BtnFavorite.Visibility = Visibility.Collapsed
@@ -243,5 +243,6 @@ Public Class MyResourceItem
 
     Private Sub MyResourceItem_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         RefreshFavorite()
+        Logger.Info($"[Favorite] 卡片加载：Tag={If(Tag Is Nothing, "Nothing", Tag.GetType.Name)}，按钮可见={BtnFavorite.Visibility}")
     End Sub
 End Class

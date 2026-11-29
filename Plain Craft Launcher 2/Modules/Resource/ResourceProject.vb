@@ -540,6 +540,7 @@ Public Class ResourceProject
                 NewItem.SubTitle = Titles.SubTitle
             End If
             NewItem.Tags = Tags
+            NewItem.RefreshFavorite() '【PCL TB】初始化收藏按钮状态
             NewItem.Description = Description.ReplaceLineEndings("")
             '下边栏
             If Not ShowMcVersionDesc AndAlso Not ShowLoaderDesc Then

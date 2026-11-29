@@ -7,10 +7,10 @@
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel Margin="10,25,10,10">
             <local:MyCard Margin="15,0,15,15" Title="数据包管理">
-                <Grid Margin="25,40,23,18">
+                <Grid Height="80" Margin="25,40,23,15">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="35" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="选择存档：" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0" />

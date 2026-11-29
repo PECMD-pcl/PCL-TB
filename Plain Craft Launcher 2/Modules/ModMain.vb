@@ -498,6 +498,7 @@ EndHint:
     Public FrmSetupLaunch As PageSetupLaunch
     Public FrmSetupUI As PageSetupUI
     Public FrmSetupSystem As PageSetupSystem
+    Public FrmSetupNetwork As PageSetupNetwork
     Public FrmSetupLink As PageSetupLink
 
     '其他页面声明

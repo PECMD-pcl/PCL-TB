@@ -2,6 +2,36 @@ Imports System.Net.Sockets
 
 Public Module ModNet
 
+#Region "网络设置（PCL TB）"
+
+    ''' <summary>
+    ''' 根据设置生成代理对象；未启用或地址为空时返回 Nothing（直连）。
+    ''' 用法：New HttpClientHandler With {.Proxy = GetWebProxy(), .UseProxy = GetWebProxy() IsNot Nothing}
+    ''' </summary>
+    Public Function GetWebProxy() As WebProxy
+        Try
+            Dim T = Settings.Get(Of Integer)("NetworkProxyType")
+            If T = 0 Then Return Nothing
+            If T = 1 Then Return WebProxy.GetDefaultProxy() '跟随系统
+            If T = 2 Then
+                Dim Addr = Settings.Get(Of String)("NetworkProxyAddress").Trim()
+                If Addr = "" Then Return Nothing
+                If Not Addr.Contains("://") Then Addr = "http://" & Addr
+                Dim P As New WebProxy(Addr)
+                Dim User = Settings.Get(Of String)("NetworkProxyUser")
+                If Not String.IsNullOrEmpty(User) Then
+                    P.Credentials = New NetworkCredential(User, Settings.Get(Of String)("NetworkProxyPassword"))
+                End If
+                Return P
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "[Net] 读取代理设置失败")
+        End Try
+        Return Nothing
+    End Function
+
+#End Region
+
 #Region "网络请求"
 
     ''' <summary>
@@ -223,10 +253,13 @@ Retry:
             Directory.CreateDirectory(PathTemp & "Cache\Http\")
             SyncLock RequestClientLock
                 If RequestClient Is Nothing Then '延迟初始化，以避免在程序启动前加载 CacheCow 导致 DLL 加载失败
-                    RequestClient = CacheCow.Client.ClientExtensions.CreateClient(New CacheCow.Client.FileCacheStore.FileStore(PathTemp & "Cache/Http/"), New HttpClientHandler With {
+                    Dim Handler As New HttpClientHandler With {
                         .AutomaticDecompression = DecompressionMethods.Deflate Or DecompressionMethods.GZip,
                         .UseCookies = False '不设为 False 就不能从 Header 手动传入 Cookies
-                    })
+                    }
+                    Dim Proxy = GetWebProxy()
+                    If Proxy IsNot Nothing Then Handler.Proxy = Proxy : Handler.UseProxy = True
+                    RequestClient = CacheCow.Client.ClientExtensions.CreateClient(New CacheCow.Client.FileCacheStore.FileStore(PathTemp & "Cache/Http/"), Handler)
                 End If
             End SyncLock
             '构建请求
@@ -301,9 +334,15 @@ Retry:
 
 #Region "多线程下载引擎"
 
-    Private ThreadClient As New HttpClient(New HttpClientHandler With {
-        .AutomaticDecompression = DecompressionMethods.Deflate Or DecompressionMethods.GZip
-    })
+    Private ReadOnly ThreadClient As New HttpClient(CreateThreadHandler())
+    Private Function CreateThreadHandler() As HttpClientHandler
+        Dim H As New HttpClientHandler With {
+            .AutomaticDecompression = DecompressionMethods.Deflate Or DecompressionMethods.GZip
+        }
+        Dim Proxy = GetWebProxy()
+        If Proxy IsNot Nothing Then H.Proxy = Proxy : H.UseProxy = True
+        Return H
+    End Function
 
     ''' <summary>
     ''' 最大线程数。

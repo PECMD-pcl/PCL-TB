@@ -2,6 +2,7 @@ Imports System.Security.Cryptography
 
 Public Class Settings
 
+    '【PCL TB】网络设置项：代理(0禁用/1系统/2自定义) + DoH，见下方 Network* 键。
     Public Shared ReadOnly Entries As Dictionary(Of String, Setting) = (New List(Of Setting) From {
         New Setting("Identify", "", Source:=Sources.Registry),
         New Setting("WindowHeight", 550),
@@ -36,6 +37,11 @@ Public Class Settings
         New Setting("SystemDebugDelay", False, Source:=Sources.Registry),
         New Setting("SystemDebugSkipCopy", False, Source:=Sources.Registry),
         New Setting("SystemSystemCache", "", Source:=Sources.Registry),
+        New Setting("NetworkProxyType", 0, Source:=Sources.Registry),
+        New Setting("NetworkProxyAddress", "", Source:=Sources.Registry),
+        New Setting("NetworkProxyUser", "", Source:=Sources.Registry, Encrypted:=True),
+        New Setting("NetworkProxyPassword", "", Source:=Sources.Registry, Encrypted:=True),
+        New Setting("NetworkEnableDoh", False, Source:=Sources.Registry),
         New Setting("SystemSystemUpdate", 0),
         New Setting("SystemSystemActivity", 0),
         New Setting("SystemSystemTelemetry", True, Source:=Sources.Registry),

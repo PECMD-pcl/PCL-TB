@@ -112,6 +112,9 @@ Public Class PageSetupLeft
                 Case FormMain.PageSubType.SetupSystem
                     If IsNothing(FrmSetupSystem) Then FrmSetupSystem = New PageSetupSystem
                     PageChangeRun(FrmSetupSystem)
+                Case FormMain.PageSubType.SetupNetwork
+                    If IsNothing(FrmSetupNetwork) Then FrmSetupNetwork = New PageSetupNetwork
+                    PageChangeRun(FrmSetupNetwork)
                 Case Else
                     Throw New Exception("未知的设置子页面种类：" & ID)
             End Select

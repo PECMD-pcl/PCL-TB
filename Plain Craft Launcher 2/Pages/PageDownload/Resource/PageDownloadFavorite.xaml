@@ -6,7 +6,7 @@
     PanScroll="PanBack">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel Margin="10,25,10,10">
-            <local:MyCard Margin="15,0,15,15" Title="收藏夹">
+            <local:MyCard x:Name="CardHint" Margin="15,0,15,15" Title="收藏夹">
                 <Grid Margin="25,40,23,15">
                     <TextBlock x:Name="LabHint" Text="这里显示你收藏的资源。在资源列表里点击卡片右上角的星标即可收藏。" FontSize="13"
                                Foreground="{DynamicResource ColorBrushGray2}" TextWrapping="Wrap" />

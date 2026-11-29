@@ -22,13 +22,13 @@ Public Class PageDownloadFavorite
         PanFavorites.Children.Clear()
         Dim Keys = ModFavorite.GetAll()
         If Keys.Count = 0 Then
-            LabHint.Visibility = Visibility.Visible
+            CardHint.Visibility = Visibility.Visible
             PanFavorites.Children.Add(New TextBlock With {
                 .Text = "暂无收藏。到资源列表点击星标收藏喜欢的资源吧。",
                 .FontSize = 12, .Foreground = New SolidColorBrush(New MyColor("#909090"))})
             Return
         End If
-        LabHint.Visibility = Visibility.Collapsed
+        CardHint.Visibility = Visibility.Collapsed
 
         Dim ByPlatform As New Dictionary(Of ResourcePlatforms, List(Of String))
         For Each Key In Keys

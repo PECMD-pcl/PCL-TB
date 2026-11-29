@@ -315,8 +315,13 @@ Public Class PageInstanceResourcePack
             EnsureFolders()
             Dim Count = 0
             For Each Src In Files
+                Dim Dest = PackFolder & IO.Path.GetFileName(Src)
                 If File.Exists(Src) AndAlso Src.ToLower.EndsWith(".zip") Then
-                    File.Copy(Src, PackFolder & IO.Path.GetFileName(Src), True)
+                    File.Copy(Src, Dest, True)
+                    Count += 1
+                ElseIf Directory.Exists(Src) Then
+                    '资源包支持文件夹形式（解压后的资源包目录，需含 pack.mcmeta）
+                    Microsoft.VisualBasic.FileIO.FileSystem.CopyDirectory(Src, Dest, True)
                     Count += 1
                 End If
             Next

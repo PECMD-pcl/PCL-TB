@@ -12,10 +12,12 @@ Public Class PageInstanceServer
         Public Property Name As String = ""
         Public Property Address As String = ""
         Public Property Port As Integer = 25565
+        Public Property Card As UIElement = Nothing
     End Class
 
     Private ReadOnly Servers As New List(Of ServerEntry)
     Private IsLoadedOnce As Boolean = False
+    Private CurrentKeyword As String = ""
 
     Private Function GetStorageKey() As String
         Return "VersionServerList"
@@ -77,6 +79,27 @@ Public Class PageInstanceServer
 
 #Region "UI 构建"
 
+    Private Sub SearchBox_TextChanged(sender As Object, e As EventArgs) Handles SearchBox.TextChanged
+        CurrentKeyword = If(SearchBox.Text, "").Trim()
+        ApplyFilter()
+    End Sub
+
+    ''' <summary>按关键词过滤服务器卡片（不会重新 ping）。</summary>
+    Private Sub ApplyFilter()
+        Dim VisibleCount = 0
+        For Each S In Servers
+            If S.Card Is Nothing Then Continue For
+            Dim Match = String.IsNullOrEmpty(CurrentKeyword) OrElse
+                        S.Name.IndexOf(CurrentKeyword, StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                        S.Address.IndexOf(CurrentKeyword, StringComparison.OrdinalIgnoreCase) >= 0
+            S.Card.Visibility = If(Match, Visibility.Visible, Visibility.Collapsed)
+            If Match Then VisibleCount += 1
+        Next
+        LabCount.Text = If(String.IsNullOrEmpty(CurrentKeyword),
+            $"共 {Servers.Count} 个",
+            $"找到 {VisibleCount} / {Servers.Count} 个")
+    End Sub
+
     ''' <summary>卡片 UI 元素引用（避免异步回调时查找失效）。</summary>
     Private Class CardRefs
         Public Motd As TextBlock
@@ -88,11 +111,11 @@ Public Class PageInstanceServer
     Private Sub RebuildCards()
         UiRefs.Clear()
         PanServers.Children.Clear()
-        LabCount.Text = If(Servers.Count > 0, $"共 {Servers.Count} 个", "")
         PanNoServer.Visibility = If(Servers.Count = 0, Visibility.Visible, Visibility.Collapsed)
         PanContent.Visibility = If(Servers.Count = 0, Visibility.Collapsed, Visibility.Visible)
         For Each S In Servers
             Dim Card = BuildServerCard(S)
+            S.Card = Card
             PanServers.Children.Add(Card)
             UiRefs(S) = New CardRefs With {
                 .Motd = TryCast(FindDescendant(Card, "ServerStatus"), TextBlock),
@@ -100,6 +123,7 @@ Public Class PageInstanceServer
                 .Signal = TryCast(FindDescendant(Card, "ServerSignal"), StackPanel)
             }
         Next
+        ApplyFilter()
     End Sub
 
     ''' <summary>构建服务器卡片（PCL CE 风格：图标+人数 | 名称+MOTD | 操作按钮）。</summary>

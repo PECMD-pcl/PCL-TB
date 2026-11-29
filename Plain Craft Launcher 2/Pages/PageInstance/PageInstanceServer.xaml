@@ -26,6 +26,7 @@
                 </Grid>
             </local:MyCard>
             <StackPanel Margin="10,25,10,10" x:Name="PanContent">
+                <local:MySearchBox x:Name="SearchBox" Margin="15,0,15,15" HintText="搜索服务器（名称或地址）……" />
                 <local:MyCard Margin="15,0,15,15" Title="服务器列表">
                     <Grid Height="35" Margin="25,40,23,15">
                         <Grid.ColumnDefinitions>

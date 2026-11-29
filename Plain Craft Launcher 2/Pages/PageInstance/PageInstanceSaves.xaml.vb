@@ -14,7 +14,9 @@ Public Class PageInstanceSaves
     Private Class SaveItem
         Public Property FolderPath As String = ""
         Public Property Info As ModLevelNbt.LevelInfo = Nothing
+        Public Property Card As UIElement = Nothing
     End Class
+    Private ReadOnly AllItems As New List(Of SaveItem)
 
     Private Class CardRefs
         Public Property Name As TextBlock
@@ -53,7 +55,25 @@ Public Class PageInstanceSaves
 
     Private Sub SearchBox_TextChanged(sender As Object, e As EventArgs) Handles SearchBox.TextChanged
         CurrentKeyword = If(SearchBox.Text, "").Trim()
-        LoadList()
+        ApplyFilter() '只切卡片可见性，不重扫目录、不重读 level.dat
+    End Sub
+
+    ''' <summary>按关键词过滤已有卡片（搜索时用，避免重复读 level.dat）。</summary>
+    Private Sub ApplyFilter()
+        Dim VisibleCount = 0
+        For Each Item In AllItems
+            If Item.Card Is Nothing Then Continue For
+            Dim Name = IO.Path.GetFileName(Item.FolderPath)
+            Dim WorldName = If(Item.Info IsNot Nothing, Item.Info.LevelName, "")
+            Dim Match = String.IsNullOrEmpty(CurrentKeyword) OrElse
+                        Name.IndexOf(CurrentKeyword, StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                        WorldName.IndexOf(CurrentKeyword, StringComparison.OrdinalIgnoreCase) >= 0
+            Item.Card.Visibility = If(Match, Visibility.Visible, Visibility.Collapsed)
+            If Match Then VisibleCount += 1
+        Next
+        LabCount.Text = If(String.IsNullOrEmpty(CurrentKeyword),
+            $"共 {AllItems.Count} 个存档",
+            $"找到 {VisibleCount} / {AllItems.Count} 个存档")
     End Sub
 
 #End Region
@@ -62,6 +82,7 @@ Public Class PageInstanceSaves
 
     Private Sub LoadList()
         UiRefs.Clear()
+        AllItems.Clear()
         PanList.Children.Clear()
         If SaveFolder = "" Then Return
 
@@ -69,11 +90,7 @@ Public Class PageInstanceSaves
         Try
             If Directory.Exists(SaveFolder) Then
                 For Each D In Directory.GetDirectories(SaveFolder)
-                    If Not File.Exists(IO.Path.Combine(D, "level.dat")) Then Continue For
-                    Dim Name = IO.Path.GetFileName(D)
-                    If String.IsNullOrEmpty(CurrentKeyword) OrElse Name.IndexOf(CurrentKeyword, StringComparison.OrdinalIgnoreCase) >= 0 Then
-                        Folders.Add(D)
-                    End If
+                    If File.Exists(IO.Path.Combine(D, "level.dat")) Then Folders.Add(D)
                 Next
             End If
         Catch ex As Exception
@@ -81,23 +98,28 @@ Public Class PageInstanceSaves
         End Try
         Folders.Sort(Function(a, b) New FileInfo(IO.Path.Combine(b, "level.dat")).LastWriteTime.CompareTo(New FileInfo(IO.Path.Combine(a, "level.dat")).LastWriteTime))
 
-        LabCount.Text = $"共 {Folders.Count} 个存档"
-        PanNoItem.Visibility = If(Folders.Count = 0 AndAlso CurrentKeyword = "", Visibility.Visible, Visibility.Collapsed)
+        PanNoItem.Visibility = If(Folders.Count = 0, Visibility.Visible, Visibility.Collapsed)
         PanContent.Visibility = If(PanNoItem.Visibility = Visibility.Visible, Visibility.Collapsed, Visibility.Visible)
 
         For Each Folder In Folders
             Dim Item As New SaveItem With {.FolderPath = Folder}
             Dim Card = BuildCard(Item)
+            Item.Card = Card
             PanList.Children.Add(Card)
+            AllItems.Add(Item)
             '后台读 level.dat，直接更新卡片引用（不在回调里查找）
             Dim Target = Item
             Dim Reads = UiRefs(Target)
             Task.Run(Sub()
                          Dim Info = ModLevelNbt.ReadLevelDat(IO.Path.Combine(Target.FolderPath, "level.dat"))
                          Target.Info = Info
-                         RunInUi(Sub() ApplyInfo(Reads, Info, Target))
+                         RunInUi(Sub()
+                                     ApplyInfo(Reads, Info, Target)
+                                     ApplyFilter() '世界名读出后可能命中搜索，重新过滤
+                                 End Sub)
                      End Sub)
         Next
+        ApplyFilter()
     End Sub
 
     Private Function BuildCard(Item As SaveItem) As UIElement

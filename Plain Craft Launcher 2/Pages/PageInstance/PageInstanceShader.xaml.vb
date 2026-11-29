@@ -267,6 +267,10 @@ Public Class PageInstanceShader
                 If File.Exists(Src) Then
                     File.Copy(Src, Dest, True)
                     Count += 1
+                ElseIf Directory.Exists(Src) Then
+                    '光影包支持文件夹形式（如 Iris Shaders 解压目录）
+                    Microsoft.VisualBasic.FileIO.FileSystem.CopyDirectory(Src, Dest, True)
+                    Count += 1
                 End If
             Next
             If Count > 0 Then

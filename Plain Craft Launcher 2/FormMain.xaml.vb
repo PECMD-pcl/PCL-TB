@@ -675,16 +675,7 @@ Public Class FormMain
         PanForm.Height = BorderForm.ActualHeight + 0.001
         PanMain.Width = PanForm.Width
         PanMain.Height = Math.Max(0, PanForm.Height - PanTitle.ActualHeight)
-        '【PCL TB】允许最大化，以兼容 Win11 Snap 分屏
-        '【PCL TB】Snap 半屏时窗口贴边，也需去掉透明边距，避免露出后面的窗口
-        Dim WorkArea = ModSnap.GetWorkAreaDip(Handle)
-        Dim IsSnapState = WindowState = WindowState.Maximized OrElse
-                          (Not WorkArea.IsEmpty AndAlso
-                           (Math.Abs(Left - WorkArea.Left) <= 4 OrElse
-                            Math.Abs(Top - WorkArea.Top) <= 4 OrElse
-                            Math.Abs(Left + Width - WorkArea.Right) <= 4 OrElse
-                            Math.Abs(Top + Height - WorkArea.Bottom) <= 4))
-        PanBack.Margin = If(IsSnapState, New Thickness(0), New Thickness(10))
+        If WindowState = WindowState.Maximized Then WindowState = WindowState.Normal '修复 #1938
     End Sub
 
     '最小化
@@ -1135,11 +1126,6 @@ Public Class FormMain
     '接受到 Windows 窗体事件
     Public IsSystemTimeChanged As Boolean = False
     Private Function WndProc(hwnd As IntPtr, msg As Integer, wParam As IntPtr, lParam As IntPtr, ByRef handled As Boolean) As IntPtr
-        '【PCL TB】Snap 最大化贴合工作区，避免盖住任务栏
-        If msg = &H24 Then
-            If ModSnap.OnGetMinMaxInfo(hwnd, lParam) Then handled = True
-            Return IntPtr.Zero
-        End If
         If msg = 30 Then
             Dim NowDate = Date.Now
             If NowDate.Date = ApplicationOpenTime.Date Then
@@ -1192,8 +1178,7 @@ Public Class FormMain
             '这一坨乱七八糟的，别改，改了指不定就炸了，自己电脑还复现不出来
             Visibility = Visibility.Visible
             ShowInTaskbar = True
-            '【PCL TB】保留最大化状态，避免 Snap 分屏后被置顶时还原为普通窗口
-            If WindowState = WindowState.Minimized Then WindowState = WindowState.Normal
+            WindowState = WindowState.Normal
             Hidden = False
             Topmost = True '偶尔 SetForegroundWindow 失效
             Topmost = False

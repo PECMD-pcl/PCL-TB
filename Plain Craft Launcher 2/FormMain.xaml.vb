@@ -357,8 +357,6 @@ Public Class FormMain
     Private Sub FormMain_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         ApplicationStartTick = GetTimeMs()
         Handle = New WindowInteropHelper(Me).Handle
-        '【PCL TB】启用 Snap 分屏：补窗口样式位，让系统识别为可吸附窗口
-        ModSnap.Enable(Handle)
         '读取设置
         UpdateBackgroundAndTitleBar()
         PageSetupUI.HiddenRefresh()
@@ -1137,11 +1135,6 @@ Public Class FormMain
     '接受到 Windows 窗体事件
     Public IsSystemTimeChanged As Boolean = False
     Private Function WndProc(hwnd As IntPtr, msg As Integer, wParam As IntPtr, lParam As IntPtr, ByRef handled As Boolean) As IntPtr
-        '【PCL TB】隐藏 WS_THICKFRAME 带来的非客户区，避免 Snap 后窗口偏移露底
-        If msg = &H83 Then
-            If ModSnap.OnNcCalcSize(wParam) Then handled = True
-            Return IntPtr.Zero
-        End If
         '【PCL TB】Snap 最大化贴合工作区，避免盖住任务栏
         If msg = &H24 Then
             If ModSnap.OnGetMinMaxInfo(hwnd, lParam) Then handled = True

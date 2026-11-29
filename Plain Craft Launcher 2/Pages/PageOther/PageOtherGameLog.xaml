@@ -30,7 +30,7 @@
             </local:MyCard>
             <!-- 实时日志 -->
             <local:MyCard Margin="15,0,15,15" Title="实时日志">
-                <Grid Margin="15,40,15,15">
+                <Grid Height="470" Margin="15,40,15,15">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />

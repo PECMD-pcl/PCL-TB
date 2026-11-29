@@ -7,7 +7,7 @@
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel Margin="10,25,10,10">
             <local:MyCard Margin="15,0,15,15" Title="网络代理">
-                <Grid Margin="25,40,23,18">
+                <Grid Height="210" Margin="25,40,23,15">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -43,9 +43,9 @@
                 </Grid>
             </local:MyCard>
             <local:MyCard Margin="15,0,15,15" Title="DNS">
-                <Grid Margin="25,40,23,18">
+                <Grid Height="55" Margin="25,40,23,15">
                     <StackPanel>
-                        <local:MyCheckBox x:Name="CheckDoh" Text="启用 DNS over HTTPS（DoH，需重启启动器生效）" FontSize="13" />
+                        <local:MyCheckBox x:Name="CheckDoh" Text="启用 DNS over HTTPS（DoH，需重启启动器生效）" />
                         <TextBlock Text="DoH 通过 HTTPS 查询 DNS，可防止 DNS 污染与劫持。当前版本为实验性功能。" FontSize="12"
                                    Foreground="{StaticResource ColorBrushGray1}" Margin="0,8,0,0" TextWrapping="Wrap" />
                     </StackPanel>

@@ -455,17 +455,16 @@ Public Class FormMain
             End Try
             '上报
             Telemetry("启动")
-            '开源版本提示（仅首次启动显示，之后由 OpenSourceNoticeShown 标记跳过）
-            If VersionBranchMain = "OpenSource" AndAlso Not Settings.Get(Of Boolean)("OpenSourceNoticeShown") Then
-                '开源版本说明：根据当前构建实际配置动态生成，避免误报已配置的项。
+            '【PCL TB 开源版】版本说明：每次启动都弹一次（打开一次显示一次）。
+            If VersionBranchMain = "OpenSource" Then
+                '说明内容按当前构建实际配置动态生成，避免误报已配置的项。
                 Dim LoginLine As String = If(String.IsNullOrEmpty(OAuthClientId),
-                    "- 正版登录：需要自行向微软申请 Client ID，然后添加到 ModSecret.vb 的开头",
+                    "- 正版登录：需自行向微软申请 Client ID，设置环境变量 PCL_MS_CLIENT_ID 或填入 ModSecret.vb",
                     "- 正版登录：本构建已内置 Client ID，可直接使用")
                 Dim CurseLine As String = If(String.IsNullOrEmpty(CurseForgeAPIKey),
-                    "- CurseForge：已通过 MCMirror 公益镜像免 Key 调用，可直接使用；如需直连官方源，可设环境变量 PCL_CURSEFORGE_API_KEY",
+                    "- CurseForge：已通过 MCMirror 公益镜像免 Key 调用；如需直连官方源，可设环境变量 PCL_CURSEFORGE_API_KEY",
                     "- CurseForge：已配置官方 API Key（直连官方源、镜像兜底），可直接使用")
-                MyMsgBox($"该版本中，以下特性的配置状态如下：{vbCrLf}{LoginLine}{vbCrLf}{CurseLine}{vbCrLf}- 更新与联网通知：为避免滥用隐患，本开源构建默认不包含自动更新与联网通知{vbCrLf}{vbCrLf}其余功能（主题切换、百宝箱等）在本开源构建中均已可用。", "开源版本说明")
-                Settings.Set("OpenSourceNoticeShown", True)
+                MyMsgBox($"该版本中，以下特性的配置状态如下：{vbCrLf}{LoginLine}{vbCrLf}{CurseLine}{vbCrLf}- 更新与联网通知：为避免滥用隐患，本开源构建默认不包含自动更新与联网通知{vbCrLf}{vbCrLf}其余功能（主题切换、百宝箱等）在本开源构建中均已可用。", "PCL TB 开源版本 " & VersionBaseName & "-TB1")
             End If
         End Sub, "初始化", ThreadPriority.Lowest)
 

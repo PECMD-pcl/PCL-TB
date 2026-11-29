@@ -76,9 +76,7 @@ Module ModWindowBackdrop
     Private Const ACCENT_ENABLE_BLURBEHIND As Integer = 3
     Private Const ACCENT_ENABLE_ACRYLICBLURBEHIND As Integer = 4
 
-    Private Const DWMWA_WINDOW_CORNER_PREFERENCE As Integer = 33
     Private Const DWMWA_SYSTEMBACKDROP_TYPE As Integer = 38
-    Private Const DWMWCP_ROUND As Integer = 2
     Private Const DWMSBT_MAINWINDOW As Integer = 2       ' Mica
     Private Const DWMSBT_TRANSIENTWINDOW As Integer = 3  ' Acrylic（临时窗口）
 
@@ -203,16 +201,7 @@ Module ModWindowBackdrop
         If hWnd = IntPtr.Zero Then Return
         Logger.Info($"[WindowEffect] 应用特效：{Mode}，系统 Build {OsBuild}")
 
-        '系统圆角：Win11 原生圆角，失败则沿用 PCL 自绘圆角（RectForm）
-        Try
-            If IsWin11 Then
-                Dim Corner = DWMWCP_ROUND
-                Dim Hr = DwmSetWindowAttribute(hWnd, DWMWA_WINDOW_CORNER_PREFERENCE, Corner, 4)
-                Logger.Info($"[WindowEffect] 系统圆角结果：{Hr}")
-            End If
-        Catch ex As Exception
-            Logger.Warn(ex, "[WindowEffect] 设置系统圆角失败，沿用自绘圆角")
-        End Try
+        '【PCL TB】不做圆角：对齐 PCL CE 的方角窗口，故不调用系统圆角 API。
 
         '背景材质
         Try

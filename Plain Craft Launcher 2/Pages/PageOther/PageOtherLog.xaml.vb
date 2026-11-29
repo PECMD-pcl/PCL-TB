@@ -104,7 +104,7 @@ Public Class PageOtherLog
 
     Private Sub BtnOpenFolder_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenFolder.Click
         Try
-            If Directory.Exists(LogFolder) Then OpenExplorer(LogFolder) Else Hint("日志文件夹不存在", HintType.Yellow)
+            If Directory.Exists(LogFolder) Then OpenExplorer(LogFolder) Else Hint("日志文件夹不存在", HintType.Blue)
         Catch ex As Exception
             Hint("打开失败", HintType.Red)
         End Try
@@ -125,9 +125,9 @@ Public Class PageOtherLog
     End Sub
 
     Private Sub BtnExportAll_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnExportAll.Click
-        If Not Directory.Exists(LogFolder) Then Hint("日志文件夹不存在", HintType.Yellow) : Return
+        If Not Directory.Exists(LogFolder) Then Hint("日志文件夹不存在", HintType.Blue) : Return
         Dim Files = Directory.GetFiles(LogFolder, "Log*.txt")
-        If Files.Length = 0 Then Hint("暂无日志文件", HintType.Yellow) : Return
+        If Files.Length = 0 Then Hint("暂无日志文件", HintType.Blue) : Return
         Try
             Dim Dlg As New SaveFileDialog With {
                 .Title = "导出全部日志", .Filter = "ZIP 压缩包 (*.zip)|*.zip",

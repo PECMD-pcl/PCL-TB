@@ -173,7 +173,7 @@ Public Class PageOtherGameLog
 #Region "操作"
 
     Private Sub BtnExport_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnExport.Click
-        If CurrentWatcher Is Nothing Then Hint("请先选择一个游戏进程", HintType.Yellow) : Return
+        If CurrentWatcher Is Nothing Then Hint("请先选择一个游戏进程", HintType.Blue) : Return
         Try
             Dim Dlg As New SaveFileDialog With {
                 .Title = "导出游戏日志", .Filter = "文本文件 (*.log)|*.log|所有文件 (*.*)|*.*",
@@ -189,7 +189,7 @@ Public Class PageOtherGameLog
     End Sub
 
     Private Sub BtnJstack_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnJstack.Click
-        If CurrentWatcher Is Nothing Then Hint("请先选择一个游戏进程", HintType.Yellow) : Return
+        If CurrentWatcher Is Nothing Then Hint("请先选择一个游戏进程", HintType.Blue) : Return
         Try
             Dim Pid = CurrentWatcher.GameProcess.Id
             Dim Dlg As New SaveFileDialog With {
@@ -220,7 +220,7 @@ Public Class PageOtherGameLog
     End Sub
 
     Private Sub BtnKill_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnKill.Click
-        If CurrentWatcher Is Nothing Then Hint("请先选择一个游戏进程", HintType.Yellow) : Return
+        If CurrentWatcher Is Nothing Then Hint("请先选择一个游戏进程", HintType.Blue) : Return
         If MyMsgBox("确定要强制结束这个游戏进程吗？未保存的进度会丢失。", "结束游戏", "结束", "取消") <> 1 Then Return
         Try
             CurrentWatcher.GameProcess.Kill()

@@ -8,9 +8,9 @@ Public Class PageSetupNetwork
         '读取设置
         Dim T = Settings.Get(Of Integer)("NetworkProxyType")
         Select Case T
-            Case 1 : RadioProxy1.IsChecked = True
-            Case 2 : RadioProxy2.IsChecked = True
-            Case Else : RadioProxy0.IsChecked = True
+            Case 1 : RadioProxy1.Checked = True
+            Case 2 : RadioProxy2.Checked = True
+            Case Else : RadioProxy0.Checked = True
         End Select
         TextProxyAddress.Text = Settings.Get(Of String)("NetworkProxyAddress")
         TextProxyUser.Text = Settings.Get(Of String)("NetworkProxyUser")
@@ -19,10 +19,10 @@ Public Class PageSetupNetwork
     End Sub
 
     Private Sub BtnApply_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnApply.Click
-        Dim T = If(RadioProxy2.IsChecked, 2, If(RadioProxy1.IsChecked, 1, 0))
+        Dim T = If(RadioProxy2.Checked, 2, If(RadioProxy1.Checked, 1, 0))
         Dim Addr = TextProxyAddress.Text.Trim()
         If T = 2 AndAlso Addr = "" Then
-            Hint("自定义代理需要填写代理地址", HintType.Yellow)
+            Hint("自定义代理需要填写代理地址", HintType.Blue)
             Return
         End If
         Settings.Set("NetworkProxyType", T)

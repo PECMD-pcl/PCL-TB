@@ -192,7 +192,7 @@ Public Class PageOtherDatapack
     End Sub
 
     Private Sub BtnImport_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnImport.Click
-        If CurrentSavePath = "" Then Hint("请先选择存档", HintType.Yellow) : Return
+        If CurrentSavePath = "" Then Hint("请先选择存档", HintType.Blue) : Return
         Try
             If Not Directory.Exists(DatapacksFolder) Then Directory.CreateDirectory(DatapacksFolder)
             Dim Dlg As New OpenFileDialog With {.Title = "导入数据包", .Filter = "数据包 (*.zip)|*.zip", .Multiselect = True}
@@ -210,9 +210,9 @@ Public Class PageOtherDatapack
     End Sub
 
     Private Sub BtnOpenFolder_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnOpenFolder.Click
-        If DatapacksFolder = "" Then Hint("请先选择存档", HintType.Yellow) : Return
+        If DatapacksFolder = "" Then Hint("请先选择存档", HintType.Blue) : Return
         Try
-            If Directory.Exists(DatapacksFolder) Then OpenExplorer(DatapacksFolder) Else Hint("该存档没有 datapacks 文件夹", HintType.Yellow)
+            If Directory.Exists(DatapacksFolder) Then OpenExplorer(DatapacksFolder) Else Hint("该存档没有 datapacks 文件夹", HintType.Blue)
         Catch ex As Exception
             Hint("打开失败", HintType.Red)
         End Try

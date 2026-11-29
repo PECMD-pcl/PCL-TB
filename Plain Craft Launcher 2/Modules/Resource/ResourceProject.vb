@@ -294,6 +294,7 @@ Public Class ResourceProject
                     Case "modpack" : Types = ResourceTypes.ModPack
                     Case "resourcepack" : Types = ResourceTypes.ResourcePack
                     Case "shader" : Types = ResourceTypes.Shader
+                    Case "world" : Types = ResourceTypes.Map '【PCL TB】Modrinth 的地图项目类型
                     Case Else : Types = ResourceTypes.Mod 'Modrinth 将数据包标为 Mod，但 categories 字段里有 datapack
                 End Select
                 'Tags & ModLoaders

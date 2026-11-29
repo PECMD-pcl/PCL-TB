@@ -508,6 +508,7 @@ EndHint:
     Public FrmOtherTest As PageOtherTest
     Public FrmOtherGameLog As PageOtherGameLog
     Public FrmOtherLog As PageOtherLog
+    Public FrmOtherDatapack As PageOtherDatapack
 
     '登录页面声明
     Public FrmLoginLegacy As PageLoginLegacy

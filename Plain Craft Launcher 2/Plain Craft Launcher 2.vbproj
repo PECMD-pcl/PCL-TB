@@ -361,6 +361,9 @@
     <Compile Include="Pages\PageOther\PageOtherLog.xaml.vb">
       <DependentUpon>PageOtherLog.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageOther\PageOtherDatapack.xaml.vb">
+      <DependentUpon>PageOtherDatapack.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\PageLaunch\MySkin.xaml.vb">
       <DependentUpon>MySkin.xaml</DependentUpon>
     </Compile>
@@ -631,6 +634,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\PageOther\PageOtherLog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\PageOther\PageOtherDatapack.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -1262,6 +1262,7 @@ Public Class FormMain
         OtherTest = 2
         OtherGameLog = 5
         OtherLog = 6
+        OtherDatapack = 7
         InstanceOverall = 0
         InstanceSetup = 1
         InstanceModify = 2

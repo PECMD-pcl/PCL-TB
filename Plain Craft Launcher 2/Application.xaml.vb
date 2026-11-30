@@ -40,7 +40,8 @@ Public Class Application
             If e.Args.Length > 0 Then
                 If e.Args(0) = "--update" Then
                     '自动更新
-                    UpdateReplace(e.Args(1), e.Args(2).Trim(""""), e.Args(3).Trim(""""), e.Args(4))
+                    '【PCL TB】自更新替换进程
+                    ModUpdate.RunReplaceFromArgs({e.Args(1).Trim(""""), e.Args(2).Trim(""""), e.Args(3).Trim(""""), If(e.Args.Length > 4, e.Args(4), "0")})
                     Environment.Exit(ProcessReturnValues.TaskDone)
                 ElseIf e.Args(0) = "--gpu" Then
                     '调整显卡设置

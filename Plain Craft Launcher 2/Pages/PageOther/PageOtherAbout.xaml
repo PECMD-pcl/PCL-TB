@@ -39,7 +39,7 @@
                     <local:MyButton Text="赞助 PCL !" Grid.Column="2" Grid.Row="0" Height="35" ColorType="Highlight"
                                     local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://meloong.com/afd/a/LTCat" />
                     <local:MyButton Text="检查更新" Grid.Column="2" Grid.Row="2" Height="35" 
-                                    x:Name="BtnAboutUpdate" />
+                                    x:Name="BtnAboutUpdate" Click="BtnAboutUpdate_Click" />
                 </Grid>
             </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="关于本改版">

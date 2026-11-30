@@ -152,6 +152,7 @@ Public Class Settings
         New Setting("UiWindowRadius", 6, OnChanged:=AddressOf FormMain.WindowRadiusRefresh),
         New Setting("UiAnimationSpeed", 1),
         New Setting("UiWindowOpacity", 100, OnChanged:=AddressOf FormMain.WindowOpacityRefresh),
+        New Setting("UiCheckUpdateAtStartup", True),
         New Setting("UiLauncherHue", 180),
         New Setting("UiLauncherSat", 80),
         New Setting("UiLauncherDelta", 90),

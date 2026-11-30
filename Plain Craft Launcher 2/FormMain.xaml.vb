@@ -11,6 +11,12 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 417 Then 'PCL TB 2.99.0.1-TB2
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：下载页「世界」分类与资源收藏夹，世界下载后自动解压安装"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：毛玻璃界面样式、界面字体导入/颜色/大小、窗口圆角与动画速度设置"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：启动时检查更新，支持自动下载并替换（GitHub Releases）"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "优化：设置页界面样式与个性化选项"))
+            End If
             If LastVersion < 415 Then 'Release 2.99.0.1
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "删除：MC 下载功能相关入口"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(1, "优化：为设置更新添加部分黑名单"))
@@ -282,7 +288,7 @@ Public Class FormMain
         RunInNewThread(
         Sub()
             If MyMsgBox(Content, "PCL 已更新至" & VersionDisplay, "确定", "完整更新日志") = 2 Then
-                OpenWebsite("https://meloong.com/afd/a/LTCat?tab=feed")
+                OpenWebsite("https://github.com/PECMD-pcl/PCL-TB/releases")
             End If
         End Sub, "UpdateLog Output")
     End Sub
@@ -369,6 +375,8 @@ Public Class FormMain
         PageSetupUI.HiddenRefresh()
         PageSetupUI.BackgroundRefresh(False, True)
         MusicRefreshPlay(False, True)
+        '【PCL TB】启动时检查更新
+        ModUpdate.CheckUpdateAtStartup()
         '扩展按钮
         BtnExtraDownload.ShowCheck = AddressOf BtnExtraDownload_ShowCheck
         BtnExtraBack.ShowCheck = AddressOf BtnExtraBack_ShowCheck

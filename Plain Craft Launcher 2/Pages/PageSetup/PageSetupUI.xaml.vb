@@ -28,8 +28,6 @@ Public Class PageSetupUI
 
         SliderLoad()
 
-        If BuildType = BuildTypes.Release Then PanLauncherHide.Visibility = Visibility.Visible
-
         '【PCL TB 合规调整】第三方改版不包含上游的赞助/反馈解锁机制，隐藏主题在此版本中不可用。
         '移除"赞助/反馈可解锁"的提示，避免误导用户（改版无法验证上游赞助，也不会自行发放解锁）。
         '依据《PCL 存储库合理使用指南》重度使用条款 5：改版不应有与赞助解锁类似的功能或表现。

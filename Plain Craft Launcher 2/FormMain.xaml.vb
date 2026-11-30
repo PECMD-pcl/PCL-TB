@@ -359,6 +359,12 @@ Public Class FormMain
         Handle = New WindowInteropHelper(Me).Handle
         '读取设置
         UpdateBackgroundAndTitleBar()
+        '【PCL TB】应用字体、窗口样式设置
+        FontFamilyRefresh()
+        FontColorRefresh()
+        FontSizeRefresh()
+        WindowRadiusRefresh()
+        WindowOpacityRefresh()
         If Settings.Get(Of Integer)("UiUiStyle") = 1 Then ModGlass.GlassRefreshFill(RectLeftBackground)
         PageSetupUI.HiddenRefresh()
         PageSetupUI.BackgroundRefresh(False, True)
@@ -1818,6 +1824,98 @@ Public Class FormMain
         End If
         _glassRealignTimer.Stop()
         _glassRealignTimer.Start()
+    End Sub
+
+#End Region
+
+
+
+#Region "【PCL TB】界面字体与窗口样式"
+
+    Private Shared _FontApplied As String = ""
+    Private Shared _FontDefault As System.Windows.Media.FontFamily = Nothing
+
+    Public Const FontSizeMin As Integer = 10
+    Public Const FontSizeMax As Integer = 18
+
+    Public Shared Function GetFontSizeValue() As Integer
+        Dim Size As Integer = 13
+        Try
+            Size = Settings.Get(Of Integer)("UiFontSize")
+        Catch
+        End Try
+        Return Math.Max(FontSizeMin, Math.Min(FontSizeMax, Size))
+    End Function
+
+    Public Shared Sub FontFamilyRefresh(Optional NewValue As Object = Nothing)
+        Try
+            If Application.Current Is Nothing Then Return
+            If _FontDefault Is Nothing Then _FontDefault = TryCast(Application.Current.Resources("UiFontFamily"), System.Windows.Media.FontFamily)
+            If _FontDefault Is Nothing Then Return
+            Dim Name As String = If(Settings.Get(Of String)("UiFontFamily"), "").Trim
+            If Name = _FontApplied Then Return
+            Dim Value As System.Windows.Media.FontFamily
+            If Name = "" Then
+                Value = _FontDefault
+            ElseIf Name.StartsWith("file:", StringComparison.OrdinalIgnoreCase) Then
+                Dim SplitIndex As Integer = Name.IndexOf("#"c)
+                Dim LocalPath As String = ""
+                Try
+                    LocalPath = New Uri(If(SplitIndex >= 0, Name.Substring(0, SplitIndex), Name)).LocalPath
+                Catch ex As Exception
+                End Try
+                If LocalPath = "" OrElse Not File.Exists(LocalPath) Then
+                    Logger.Warn($"导入的字体文件不存在，已恢复默认字体：{LocalPath}")
+                    Settings.Set("UiFontFamily", "")
+                    Return
+                End If
+                Value = New System.Windows.Media.FontFamily(Name)
+            ElseIf _FontDefault.BaseUri IsNot Nothing Then
+                Value = New System.Windows.Media.FontFamily(_FontDefault.BaseUri, $"Resources/#PCL English, {Name}, Microsoft YaHei UI")
+            Else
+                Value = New System.Windows.Media.FontFamily($"{Name}, Microsoft YaHei UI")
+            End If
+            Application.Current.Resources("UiFontFamily") = Value
+            _FontApplied = Name
+            Logger.Info($"界面字体已切换：{If(Name = "", "默认", Name)}")
+        Catch ex As Exception
+            Logger.Warn(ex, "切换界面字体失败")
+        End Try
+    End Sub
+
+    Public Shared Sub FontColorRefresh(Optional NewValue As Object = Nothing)
+        Try
+            If Application.Current Is Nothing Then Return
+            Dim Value As String = If(Settings.Get(Of String)("UiFontColor"), "").Trim
+            Dim TextColor As MyColor = ModSecret.Color1
+            If Value <> "" Then TextColor = New MyColor(Value)
+            Application.Current.Resources("ColorBrush1") = New SolidColorBrush(CType(TextColor, Color))
+        Catch ex As Exception
+            Logger.Warn(ex, "应用自定义字体颜色失败")
+        End Try
+    End Sub
+
+    Public Shared Sub FontSizeRefresh(Optional NewValue As Object = Nothing)
+        Try
+            If Application.Current Is Nothing Then Return
+            Application.Current.Resources("UiFontSize") = CDbl(GetFontSizeValue())
+        Catch ex As Exception
+            Logger.Warn(ex, "应用自定义字体大小失败")
+        End Try
+    End Sub
+
+    Public Shared Sub WindowRadiusRefresh(Optional NewValue As Object = Nothing)
+        If FrmMain Is Nothing OrElse Not FrmMain.IsLoaded Then Return
+        Dim Radius As Double = Settings.Get(Of Integer)("UiWindowRadius")
+        FrmMain.RectForm.RadiusX = Radius
+        FrmMain.RectForm.RadiusY = Radius
+        FrmMain.RectForm.Rect = New Rect(0, 0, FrmMain.BorderForm.ActualWidth, FrmMain.BorderForm.ActualHeight)
+    End Sub
+
+    Public Shared Sub WindowOpacityRefresh(Optional NewValue As Object = Nothing)
+        If FrmMain Is Nothing Then Return
+        Dim OpacityValue As Integer = Settings.Get(Of Integer)("UiWindowOpacity")
+        FrmMain.PanBack.Opacity = If(OpacityValue <= 0 OrElse OpacityValue >= 100, 1, OpacityValue / 100)
     End Sub
 
 #End Region

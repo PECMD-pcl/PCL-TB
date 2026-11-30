@@ -26,6 +26,7 @@ Public Class PageSetupUI
         If Reloaded Then Return
         Reloaded = True
 
+        FontComboInit()
         SliderLoad()
 
         '【PCL TB 合规调整】第三方改版不包含上游的赞助/反馈解锁机制，隐藏主题在此版本中不可用。
@@ -42,6 +43,9 @@ Public Class PageSetupUI
     Public Sub Refresh()
         Try
             SettingService.RefreshSettings(Me)
+            FontComboSync()
+            FontColorSync()
+            FontSizeSync()
             BackgroundRefresh(False, False)
 
             '标题栏
@@ -622,6 +626,195 @@ Refresh:
         End Function
         SliderBackgroundOpacity.GetHintText = Function(v) Math.Round(v * 0.1) & "%"
         SliderBackgroundBlur.GetHintText = Function(v) v & " 像素"
+    End Sub
+
+
+    Private _FontComboLoading As Boolean = False
+
+    Private ReadOnly Property FontFolder As String
+        Get
+            Return Paths.Base & "PCL\CustomFonts"
+        End Get
+    End Property
+
+    Private Sub FontComboInit()
+        If ComboFontFamily Is Nothing OrElse ComboFontFamily.Items.Count > 0 Then Return
+        _FontComboLoading = True
+        Try
+            ComboFontFamily.Items.Add(New MyComboBoxItem With {.Content = "默认字体", .Tag = ""})
+
+            Dim Names As New Dictionary(Of String, String)
+            For Each Family As System.Windows.Media.FontFamily In System.Windows.Media.Fonts.SystemFontFamilies
+                Dim Name As String = FontFamilyDisplayName(Family)
+                If String.IsNullOrWhiteSpace(Name) OrElse String.IsNullOrWhiteSpace(Family.Source) Then Continue For
+                If Not Names.ContainsKey(Name) Then Names.Add(Name, Family.Source)
+            Next
+            For Each Item As KeyValuePair(Of String, String) In Names.OrderBy(Function(i) i.Key, StringComparer.CurrentCulture)
+                ComboFontFamily.Items.Add(New MyComboBoxItem With {.Content = Item.Key, .Tag = Item.Value})
+            Next
+
+            Dim Files As New List(Of String)
+            If Directory.Exists(FontFolder) Then
+                For Each Ext As String In {"*.ttf", "*.otf", "*.ttc"}
+                    Files.AddRange(Directory.GetFiles(FontFolder, Ext))
+                Next
+            End If
+            For Each FilePath As String In Files.OrderBy(Function(f) f, StringComparer.CurrentCulture)
+                Dim Name As String = FontFileName(FilePath)
+                Dim Source As String = FontFileSource(FilePath)
+                If Name <> "" AndAlso Source <> "" Then
+                    ComboFontFamily.Items.Add(New MyComboBoxItem With {.Content = Name & "（自定义导入）", .Tag = Source})
+                End If
+            Next
+        Catch ex As Exception
+            Logger.Warn(ex, "加载字体列表失败")
+        Finally
+            _FontComboLoading = False
+        End Try
+        FontComboSync()
+    End Sub
+
+    Private Function FontFamilyDisplayName(Family As System.Windows.Media.FontFamily) As String
+        Try
+            For Each Lang As System.Windows.Markup.XmlLanguage In Family.FamilyNames.Keys
+                If Lang.IetfLanguageTag.ToLowerInvariant().StartsWith("zh") Then Return Family.FamilyNames(Lang)
+            Next
+            For Each Lang As System.Windows.Markup.XmlLanguage In Family.FamilyNames.Keys
+                If Lang.IetfLanguageTag.ToLowerInvariant().StartsWith("en") Then Return Family.FamilyNames(Lang)
+            Next
+        Catch ex As Exception
+        End Try
+        Return Family.Source
+    End Function
+
+    Private Function FontFileName(FilePath As String) As String
+        Try
+            Using Col As New System.Drawing.Text.PrivateFontCollection()
+                Col.AddFontFile(FilePath)
+                If Col.Families.Length = 0 Then Return ""
+                Return Col.Families(0).Name
+            End Using
+        Catch ex As Exception
+            Return ""
+        End Try
+    End Function
+
+    Private Function FontFileSource(FilePath As String) As String
+        Dim Name As String = FontFileName(FilePath)
+        If Name = "" Then Return ""
+        Try
+            Return New Uri(FilePath).AbsoluteUri & "#" & Name
+        Catch ex As Exception
+            Return ""
+        End Try
+    End Function
+
+    Private Sub BtnFontImport_Click(sender As Object, e As EventArgs) Handles BtnFontImport.Click
+        Dim FileName As String = Dialogs.SelectFile("选择字体文件", False, filter:={({"ttf", "otf", "ttc"}, "字体文件")}).FirstOrDefault()
+        If String.IsNullOrEmpty(FileName) Then Return
+        Dim Name As String = FontFileName(FileName)
+        If Name = "" Then
+            Hint("这个文件读不出字体信息，可能不是有效的字体文件。", HintType.Red)
+            Return
+        End If
+        Try
+            Directory.CreateDirectory(FontFolder)
+            Dim Target As String = Path.Combine(FontFolder, Path.GetFileName(FileName))
+            Dim Index As Integer = 1
+            While File.Exists(Target)
+                Target = Path.Combine(FontFolder, Path.GetFileNameWithoutExtension(FileName) & $" ({Index})" & Path.GetExtension(FileName))
+                Index += 1
+            End While
+            File.Copy(FileName, Target)
+            Dim Source As String = FontFileSource(Target)
+            If Source = "" Then
+                Hint("这个字体文件复制后无法加载，请换一个文件试试。", HintType.Red)
+                Return
+            End If
+            ComboFontFamily.Items.Add(New MyComboBoxItem With {.Content = Name & "（自定义导入）", .Tag = Source})
+            _FontComboLoading = True
+            ComboFontFamily.SelectedItem = ComboFontFamily.Items(ComboFontFamily.Items.Count - 1)
+            _FontComboLoading = False
+            Settings.Set("UiFontFamily", Source)
+            Hint($"已导入并应用字体「{Name}」。", HintType.Green)
+        Catch ex As Exception
+            Logger.Warn(ex, "导入字体失败")
+            Hint("导入字体失败了，详细信息已写入日志。", HintType.Red)
+        End Try
+    End Sub
+
+    Private Sub FontComboSync()
+        If ComboFontFamily Is Nothing OrElse ComboFontFamily.Items.Count = 0 Then Return
+        _FontComboLoading = True
+        Try
+            Dim Current As String = If(Settings.Get(Of String)("UiFontFamily"), "").Trim
+            Dim Target As MyComboBoxItem = ComboFontFamily.Items.OfType(Of MyComboBoxItem)().FirstOrDefault(Function(i) CStr(i.Tag) = Current)
+            ComboFontFamily.SelectedItem = If(Target, ComboFontFamily.Items(0))
+        Finally
+            _FontComboLoading = False
+        End Try
+    End Sub
+    Private Sub ComboFontFamily_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles ComboFontFamily.SelectionChanged
+        If _FontComboLoading Then Return
+        Dim Item As MyComboBoxItem = TryCast(ComboFontFamily.SelectedItem, MyComboBoxItem)
+        If Item Is Nothing Then Return
+        Settings.Set("UiFontFamily", CStr(Item.Tag))
+    End Sub
+
+    Private _FontSizeSyncing As Boolean = False
+    Private Sub FontColorSync()
+        Dim Value As String = If(Settings.Get(Of String)("UiFontColor"), "").Trim
+        Dim TextColor As MyColor = ModSecret.Color1
+        If Value <> "" Then
+            Try
+                TextColor = New MyColor(Value)
+            Catch
+                TextColor = ModSecret.Color1
+            End Try
+        End If
+        RectFontColor.Fill = New SolidColorBrush(CType(TextColor, Color))
+    End Sub
+    Private Sub BtnFontColor_Click(sender As Object, e As EventArgs) Handles BtnFontColor.Click
+        Try
+            Dim Value As String = If(Settings.Get(Of String)("UiFontColor"), "").Trim
+            Dim Cur As MyColor = ModSecret.Color1
+            If Value <> "" Then
+                Try
+                    Cur = New MyColor(Value)
+                Catch
+                End Try
+            End If
+            Using Dlg As New System.Windows.Forms.ColorDialog()
+                Dlg.FullOpen = True
+                Dlg.Color = System.Drawing.Color.FromArgb(CInt(Cur.R), CInt(Cur.G), CInt(Cur.B))
+                If Dlg.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
+                    Settings.Set("UiFontColor", $"#{Dlg.Color.R:X2}{Dlg.Color.G:X2}{Dlg.Color.B:X2}")
+                    FontColorSync()
+                End If
+            End Using
+        Catch ex As Exception
+            Logger.Warn(ex, "选择字体颜色失败")
+        End Try
+    End Sub
+    Private Sub BtnFontColorReset_Click(sender As Object, e As EventArgs) Handles BtnFontColorReset.Click
+        Settings.Set("UiFontColor", "")
+        FontColorSync()
+    End Sub
+    Private Sub SliderFontSize_Change(sender As Object, user As Boolean) Handles SliderFontSize.Change
+        If _FontSizeSyncing Then Return
+        Dim Size As Integer = FormMain.FontSizeMin + SliderFontSize.Value
+        Settings.Set("UiFontSize", Size)
+        LabFontSize.Text = CStr(Size)
+    End Sub
+    Private Sub FontSizeSync()
+        _FontSizeSyncing = True
+        Try
+            Dim Size As Integer = FormMain.GetFontSizeValue()
+            SliderFontSize.Value = Size - FormMain.FontSizeMin
+            LabFontSize.Text = CStr(Size)
+        Finally
+            _FontSizeSyncing = False
+        End Try
     End Sub
 
 End Class

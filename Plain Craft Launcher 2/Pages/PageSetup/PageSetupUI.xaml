@@ -21,6 +21,42 @@
                                 <local:MyComboBoxItem local:SettingService.Value="1" Content="毛玻璃版" />
                             </local:MyComboBox>
                         </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="界面字体" Margin="0,0,20,0" />
+                            <local:MyComboBox x:Name="ComboFontFamily" Grid.Column="1" Height="28" Width="200" HorizontalAlignment="Left"
+                                              ToolTip="把启动器界面换成更清晰、更喜欢的字体。" />
+                            <local:MyButton x:Name="BtnFontImport" Grid.Column="2" Text="导入字体…" MinWidth="100" Padding="13,0" Margin="12,0,0,0"
+                                            ToolTip="导入本地的 ttf / otf / ttc 字体文件。" />
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="字体颜色" Margin="0,0,20,0" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Rectangle x:Name="RectFontColor" Width="20" Height="20" RadiusX="5" RadiusY="5"
+                                           Stroke="{DynamicResource ColorBrushGray5}" StrokeThickness="1" VerticalAlignment="Center" />
+                                <local:MyButton x:Name="BtnFontColor" Text="选择颜色…" MinWidth="100" Height="28" Padding="13,0" Margin="12,0,0,0" />
+                            </StackPanel>
+                            <local:MyButton x:Name="BtnFontColorReset" Grid.Column="2" Text="跟随主题" MinWidth="90" Height="28" Padding="13,0" Margin="10,0,0,0" />
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="36" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="字体大小" Margin="0,0,20,0" />
+                            <local:MySlider x:Name="SliderFontSize" Grid.Column="1" MaxValue="8" ValueByKey="1" />
+                            <TextBlock x:Name="LabFontSize" Grid.Column="2" Text="13" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
@@ -190,6 +226,45 @@
                                         ToolTip="卡片的磨砂底色浓度。0 完全透明，100 为默认外观。" />
                     </Grid>
                     <TextBlock Text="以上选项仅在「界面样式 = 毛玻璃版」时生效。" Opacity="0.6" FontSize="11" Margin="0,4,0,0" />
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="个性化" x:Name="CardPersonalize">
+                <StackPanel Margin="25,40,25,17">
+                    <Grid Height="28" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="窗口圆角" Margin="0,0,20,0" />
+                        <local:MyComboBox local:SettingService.Key="UiWindowRadius" Grid.Column="1" Height="28" Width="140" HorizontalAlignment="Left">
+                            <local:MyComboBoxItem local:SettingService.Value="0" Content="直角" />
+                            <local:MyComboBoxItem local:SettingService.Value="6" Content="小圆角" />
+                            <local:MyComboBoxItem local:SettingService.Value="10" Content="中圆角" />
+                            <local:MyComboBoxItem local:SettingService.Value="14" Content="大圆角" />
+                        </local:MyComboBox>
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left" Text="动画速度" Margin="20,0,20,0" />
+                        <local:MyComboBox local:SettingService.Key="UiAnimationSpeed" Grid.Column="3" Height="28" Width="140" HorizontalAlignment="Left">
+                            <local:MyComboBoxItem local:SettingService.Value="0" Content="缓慢" />
+                            <local:MyComboBoxItem local:SettingService.Value="1" Content="标准" />
+                            <local:MyComboBoxItem local:SettingService.Value="2" Content="快速" />
+                            <local:MyComboBoxItem local:SettingService.Value="3" Content="关闭动画" />
+                        </local:MyComboBox>
+                    </Grid>
+                    <Grid Height="28" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="窗口透明度" Margin="0,0,20,0" />
+                        <local:MyComboBox local:SettingService.Key="UiWindowOpacity" Grid.Column="1" Height="28" Width="140" HorizontalAlignment="Left">
+                            <local:MyComboBoxItem local:SettingService.Value="100" Content="不透明" />
+                            <local:MyComboBoxItem local:SettingService.Value="95" Content="轻微透明" />
+                            <local:MyComboBoxItem local:SettingService.Value="85" Content="较透明" />
+                            <local:MyComboBoxItem local:SettingService.Value="70" Content="非常透明" />
+                        </local:MyComboBox>
+                    </Grid>
                 </StackPanel>
             </local:MyCard>
             <local:MyCard x:Name="CardMusic" Margin="0,0,0,15" Title="背景音乐">

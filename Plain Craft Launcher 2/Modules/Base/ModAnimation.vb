@@ -13,7 +13,19 @@ Public Module ModAnimation
     Public ReadOnly Property AniSpeed As Double
         Get
             Dim Setting As Integer = Settings.Get(Of Integer)("SystemDebugAnim")
-            Return If(Setting >= 30, 200, (Setting * 0.1 + 0.1).Clamp(0.1, 3))
+            If Setting >= 30 Then Return 200
+            Dim Speed As Double = (Setting * 0.1 + 0.1).Clamp(0.1, 3)
+            '【PCL TB】界面选择的动画速度
+            Select Case Settings.Get(Of Integer)("UiAnimationSpeed")
+                Case 0
+                    Return Speed * 0.6
+                Case 2
+                    Return Speed * 1.5
+                Case 3
+                    Return 200
+                Case Else
+                    Return Speed
+            End Select
         End Get
     End Property
     ''' <summary>

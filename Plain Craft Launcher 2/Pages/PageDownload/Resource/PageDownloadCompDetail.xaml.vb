@@ -523,9 +523,26 @@ GroupDone:
                     Dim LoaderName As String = Desc & "下载：" & PathUtils.GetFileNameWithoutExtension(Target) & " "
                     If Not PathUtils.IsSame(PathUtils.RemoveLastPart(Target), DefaultFolder) Then CachedFolder(File.ResourceType) = PathUtils.RemoveLastPart(Target)
                     Dim Loaders As New List(Of LoaderBase)
-                    Loaders.Add(New LoaderDownload("下载文件", {
+                    '【PCL TB】世界下载后自动解压安装（对齐 CE）
+                    Dim IsWorld = File.ResourceType = ResourceTypes.Map
+                    Loaders.Add(New LoaderDownload(If(IsWorld, "下载世界文件", "下载文件"), {
                         File.ToNetFile(Target, If(TargetResourceType = ResourceTypes.Any, ResourceVersion.DownloadReason.Dependency, ResourceVersion.DownloadReason.Standalone))
                     }) With {.ProgressWeight = 6, .Block = True})
+                    If IsWorld Then
+                        Dim SaveDir As String = PathUtils.RemoveLastPart(Target)
+                        Loaders.Add(New LoaderTask(Of String, Integer)("安装世界",
+                        Sub(Task As LoaderTask(Of String, Integer))
+                            Try
+                                If Not FileUtils.Exists(Target) Then Throw New Exception("世界文件不存在：" & Target)
+                                FileUtils.ExtractToDirectory(Target, SaveDir, Task.CreateCancellationToken())
+                                FileUtils.Delete(Target) '解压后删除 zip，避免 saves 里留压缩包
+                                Logger.Info($"[世界安装] 已将 {PathUtils.GetFileName(Target)} 解压到 {SaveDir}")
+                            Catch ex As Exception
+                                Logger.Error(ex, "[世界安装] 解压失败，世界文件已保留：" & Target)
+                                Throw
+                            End Try
+                        End Sub) With {.ProgressWeight = 2})
+                    End If
                     '启动
                     Dim Loader As New LoaderCombo(Of Integer)(LoaderName, Loaders) With {.OnStateChanged =
                     Sub(MyLoader)

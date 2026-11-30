@@ -388,6 +388,7 @@ GroupDone:
                     Case ResourceTypes.ResourcePack : Desc = "资源包"
                     Case ResourceTypes.Shader : Desc = "光影包"
                     Case ResourceTypes.DataPack : Desc = "数据包"
+                    Case ResourceTypes.Map : Desc = "世界" '【PCL TB】对齐 CE：世界文件
                 End Select
                 '确认默认保存位置
                 Dim DefaultFolder As String = Nothing
@@ -398,6 +399,7 @@ GroupDone:
                         Case ResourceTypes.ResourcePack : SubFolder = "resourcepacks\"
                         Case ResourceTypes.Shader : SubFolder = "shaderpacks\"
                         Case ResourceTypes.DataPack : SubFolder = "" '导航到版本根目录
+                        Case ResourceTypes.Map : SubFolder = "saves\" '【PCL TB】世界存到 saves
                     End Select
                     Dim IsInstanceSuitable As Func(Of McInstance, Boolean) = Nothing
                     '获取资源所需的加载器

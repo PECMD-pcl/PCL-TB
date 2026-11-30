@@ -83,7 +83,7 @@ Public Class ResourceSearcher
                 Case ResourceTypes.ResourcePack
                     Address += "&classId=12"
                 Case ResourceTypes.Map
-                    Address += "&classId=4061"
+                    Address += "&classId=17" '【PCL TB】世界 classId=17（对齐 CE）
             End Select
             If Tag <> "" Then Address += "&categoryId=" & Tag.BeforeFirst("/")
             If ModLoaders <> ModLoaders.None AndAlso Not IgnoreModLoaderFilter Then Address += "&modLoaderType=" & Resource.ToCurseForgeModLoaderType(ModLoaders.Flags.First)
@@ -103,17 +103,12 @@ Public Class ResourceSearcher
             If Storage.ModrinthOffset > 0 Then Address += "&offset=" & Storage.ModrinthOffset
             'facets=[["categories:'game-mechanics'"],["categories:forge","categories:fabric"],["versions:1.19.3"],["project_type:mod"]]
             Dim Facets As New List(Of String)
-            '【PCL TB】Modrinth 没有 world 项目类型，地图/世界以 mod + worldgen 分类存在
             If Type = ResourceTypes.Map Then
-                '【PCL TB】地图 = mod + worldgen 分类；Tag 只作为额外的细分分类
-                Facets.Add("[""project_type:mod""]")
-                Facets.Add("[""categories:worldgen""]")
-                Dim SubTag = Tag.AfterLast("/")
-                If Not String.IsNullOrEmpty(SubTag) AndAlso SubTag <> "worldgen" Then Facets.Add($"[""categories:'{SubTag}'""]")
-            Else
-                Facets.Add($"[""project_type:{Type.ToString.Lower}""]")
-                If Not String.IsNullOrEmpty(Tag) Then Facets.Add($"[""categories:'{Tag.AfterLast("/")}'""]")
+                Storage.ModrinthTotal = 0 '【PCL TB】对齐 CE：世界不支持 Modrinth，只搜 CurseForge
+                Return Address
             End If
+            Facets.Add($"[""project_type:{Type.ToString.Lower}""]")
+            If Not String.IsNullOrEmpty(Tag) Then Facets.Add($"[""categories:'{Tag.AfterLast("/")}'""]")
             If ModLoaders <> ModLoaders.None AndAlso Not IgnoreModLoaderFilter Then
                 Facets.Add($"[""categories:{ModLoaders.Flags.Select(Function(f) f.ToString.Lower).Join(""",""categories:")}""]")
             End If

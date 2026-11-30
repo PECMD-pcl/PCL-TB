@@ -127,7 +127,11 @@ Public Class PageResource
             .GameVersion = GameVersion
             .Tag = ComboSearchTag.SelectedItem.Tag
             .ModLoaders = If(PageType = ResourceTypes.Mod, Val(ComboSearchLoader.SelectedItem.Tag), ModLoaders.None)
-            .Sources = CType(Val(ComboSearchSource.SelectedItem.Tag), ResourcePlatforms)
+            If PageType = ResourceTypes.Map Then
+                .Sources = ResourcePlatforms.CurseForge '【PCL TB】世界只搜 CurseForge（对齐 CE）
+            Else
+                .Sources = CType(Val(ComboSearchSource.SelectedItem.Tag), ResourcePlatforms)
+            End If
         End With
         Return Request
     End Function

@@ -6,14 +6,14 @@
     PanScroll="Content">
     <local:PageResource x:Name="Content" PageType="Map" TypeName="世界" TypeNameSpaced="世界">
         <local:MyComboBoxItem Tag="" Content="全部" IsSelected="True" />
-        <local:MyComboBoxItem Content="冒险" Tag="/adventure" />
-        <local:MyComboBoxItem Content="解谜" Tag="/puzzle" />
-        <local:MyComboBoxItem Content="小游戏" Tag="/minigame" />
-        <local:MyComboBoxItem Content="生存" Tag="/survival" />
-        <local:MyComboBoxItem Content="创造" Tag="/creative" />
-        <local:MyComboBoxItem Content="恐怖" Tag="/horror" />
-        <local:MyComboBoxItem Content="建筑" Tag="/building" />
-        <local:MyComboBoxItem Content="现代" Tag="/modern" />
-        <local:MyComboBoxItem Content="中世纪" Tag="/medieval" />
+        <local:MyComboBoxItem Content="冒险" Tag="248/" />
+        <local:MyComboBoxItem Content="解谜" Tag="252/" />
+        <local:MyComboBoxItem Content="小游戏" Tag="250/" />
+        <local:MyComboBoxItem Content="生存" Tag="253/" />
+        <local:MyComboBoxItem Content="创造" Tag="249/" />
+        <local:MyComboBoxItem Content="恐怖" Tag="252/" />
+        <local:MyComboBoxItem Content="建筑" Tag="249/" />
+        <local:MyComboBoxItem Content="现代" Tag="249/" />
+        <local:MyComboBoxItem Content="中世纪" Tag="249/" />
     </local:PageResource>
 </local:MyPageRight>

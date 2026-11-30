@@ -359,6 +359,7 @@ Public Class FormMain
         Handle = New WindowInteropHelper(Me).Handle
         '读取设置
         UpdateBackgroundAndTitleBar()
+        If Settings.Get(Of Integer)("UiUiStyle") = 1 Then ModGlass.GlassRefreshFill(RectLeftBackground)
         PageSetupUI.HiddenRefresh()
         PageSetupUI.BackgroundRefresh(False, True)
         MusicRefreshPlay(False, True)
@@ -412,6 +413,11 @@ Public Class FormMain
             Sub()
                 PanBack.RenderTransform = Nothing
                 IsWindowLoadFinished = True
+                '【PCL TB】启用毛玻璃效果（离屏快照模糊，不依赖窗口样式）
+                ModGlass.GlassReady = True
+                ModGlass.GlassInvalidate()
+                ModGlass.GlassWatchWallpaper(Sub() RefreshUiStyle(True))
+                RefreshUiStyle()
                 Logger.Info($"DPI：{DPI}，系统版本：{Environment.OSVersion.VersionString}，PCL 位置：{PathExe}")
             End Sub, , True)
         }, "Form Show")
@@ -676,6 +682,7 @@ Public Class FormMain
         PanMain.Width = PanForm.Width
         PanMain.Height = Math.Max(0, PanForm.Height - PanTitle.ActualHeight)
         If WindowState = WindowState.Maximized Then WindowState = WindowState.Normal '修复 #1938
+        ScheduleGlassRealign()
     End Sub
 
     '最小化
@@ -1751,5 +1758,69 @@ Public Class FormMain
     Private Sub FormMain_MouseMove(sender As Object, e As MouseEventArgs) Handles Me.MouseMove
         lastMouseArg = e
     End Sub
+
+
+#Region "【PCL TB】毛玻璃样式"
+
+    Private _uiStyleKey As String = ""
+
+    ''' <summary>
+    ''' 刷新界面风格：毛玻璃 / 简洁。设置项变更时由 Settings 回调。
+    ''' </summary>
+    Public Shared Sub UiStyleRefresh(Optional NewValue As Object = Nothing)
+        If FrmMain Is Nothing Then Return
+        FrmMain.RefreshUiStyle()
+    End Sub
+
+    Public Shared Sub GlassStyleRefresh(Optional NewValue As Object = Nothing)
+        If FrmMain Is Nothing Then Return
+        FrmMain.RefreshUiStyle()
+    End Sub
+
+    Public Sub RefreshUiStyle(Optional Force As Boolean = False)
+        If Not IsWindowLoadFinished Then Return
+        Dim WallKey As String = "0"
+        Try
+            Dim WallBrush As ImageBrush = TryCast(ImgBack.Background, ImageBrush)
+            If WallBrush IsNot Nothing AndAlso WallBrush.ImageSource IsNot Nothing Then WallKey = WallBrush.ImageSource.GetHashCode().ToString()
+        Catch
+        End Try
+        Dim Key As String = $"{Settings.Get(Of Integer)("UiUiStyle")}|{ModGlass.GlassCornerRadius}|{ModGlass.GlassCardOpacity}|{ModGlass.GlassUiBlur}|{ModGlass.SurfaceRevision}|{WallKey}"
+        If Not Force AndAlso Key = _uiStyleKey Then Return
+        _uiStyleKey = Key
+
+        If Settings.Get(Of Integer)("UiUiStyle") = 1 Then
+            ModGlass.GlassRefreshFill(RectLeftBackground)
+        Else
+            RectLeftBackground.SetResourceReference(Shapes.Rectangle.FillProperty, "ColorBrushBackgroundTransparentSidebar")
+        End If
+
+        MyCard.ApplyAllStyles()
+        ModGlass.GlassRefreshDialogs()
+    End Sub
+
+    Private _glassRealignTimer As Windows.Threading.DispatcherTimer = Nothing
+
+    Private Sub ScheduleGlassRealign()
+        If Not IsWindowLoadFinished Then Return
+        If _glassRealignTimer Is Nothing Then
+            _glassRealignTimer = New Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(180)}
+            AddHandler _glassRealignTimer.Tick,
+                Sub(sender, e)
+                    _glassRealignTimer.Stop()
+                    Try
+                        ModGlass.GlassInvalidate()
+                        RefreshUiStyle()
+                    Catch ex As Exception
+                        Logger.Info($"毛玻璃重新对齐失败：{ex.Message}")
+                    End Try
+                End Sub
+        End If
+        _glassRealignTimer.Stop()
+        _glassRealignTimer.Start()
+    End Sub
+
+#End Region
+
 
 End Class

@@ -9,6 +9,18 @@
             <local:MyCard Margin="0,15" Title="基础" x:Name="CardLauncher">
                 <Grid Margin="25,40,25,17">
                     <StackPanel>
+                        <Grid Height="28" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="界面样式" Margin="0,0,20,0" />
+                            <local:MyComboBox local:SettingService.Key="UiUiStyle" Grid.Column="1" Height="28" Width="160" HorizontalAlignment="Left"
+                                              ToolTip="简洁版为当前的平面样式；毛玻璃版使用半透明磨砂卡片与玻璃质感弹窗。">
+                                <local:MyComboBoxItem local:SettingService.Value="0" Content="简洁版" />
+                                <local:MyComboBoxItem local:SettingService.Value="1" Content="毛玻璃版" />
+                            </local:MyComboBox>
+                        </Grid>
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="Name1" />
@@ -153,6 +165,38 @@
                         <local:MyButton x:Name="BtnBackgroundRefresh" MinWidth="140" Text="刷新背景图片" Padding="13,0" Margin="0,0,20,0" ToolTip="随机加载文件夹内的一张背景图片" Grid.Column="1"/>
                         <local:MyButton x:Name="BtnBackgroundClear" MinWidth="140" Text="清空背景图片" Visibility="Collapsed" Padding="13,0" Margin="0,0,20,0" ColorType="Red" Grid.Column="2"/>
                     </Grid>
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="毛玻璃" x:Name="CardGlass">
+                <StackPanel Margin="25,40,25,16">
+                    <Grid Height="22" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="UI 模糊" Margin="0,0,25,0" />
+                        <local:MySlider local:SettingService.Key="UiUiBlur" x:Name="SliderUiBlur" MaxValue="60" Grid.Column="1"
+                                        ToolTip="毛玻璃弹窗背后那一整张界面的模糊程度，数值越大越朦胧。" />
+                    </Grid>
+                    <Grid Height="22" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="圆角" Margin="0,0,25,0" />
+                        <local:MySlider local:SettingService.Key="UiGlassCorner" x:Name="SliderGlassCorner" MaxValue="28" Grid.Column="1"
+                                        ToolTip="毛玻璃卡片与弹窗的圆角半径。" />
+                    </Grid>
+                    <Grid Height="22" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="磨砂强度" Margin="0,0,25,0" />
+                        <local:MySlider local:SettingService.Key="UiGlassCardOpacity" x:Name="SliderGlassCardOpacity" MaxValue="100" Grid.Column="1"
+                                        ToolTip="卡片的磨砂底色浓度。0 完全透明，100 为默认外观。" />
+                    </Grid>
+                    <TextBlock Text="以上选项仅在「界面样式 = 毛玻璃版」时生效。" Opacity="0.6" FontSize="11" Margin="0,4,0,0" />
                 </StackPanel>
             </local:MyCard>
             <local:MyCard x:Name="CardMusic" Margin="0,0,0,15" Title="背景音乐">

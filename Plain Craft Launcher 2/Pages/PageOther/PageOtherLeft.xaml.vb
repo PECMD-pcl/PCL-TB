@@ -143,12 +143,12 @@ Public Class PageOtherLeft
 
     ''' <summary>兼容旧入口：切到反馈页面。</summary>
     Public Shared Sub TryFeedback()
-        If FrmMain IsNot Nothing Then FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.Other, .SubType = FormMain.PageSubType.OtherFeedback})
+        If FrmMain IsNot Nothing Then FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.Other, .Additional = FormMain.PageSubType.OtherFeedback})
     End Sub
 
     ''' <summary>兼容旧入口：切到投票页面。</summary>
     Public Shared Sub TryVote()
-        If FrmMain IsNot Nothing Then FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.Other, .SubType = FormMain.PageSubType.OtherVote})
+        If FrmMain IsNot Nothing Then FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.Other, .Additional = FormMain.PageSubType.OtherVote})
     End Sub
 
 End Class

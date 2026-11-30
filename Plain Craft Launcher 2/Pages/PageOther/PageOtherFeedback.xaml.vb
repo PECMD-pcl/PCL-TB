@@ -21,36 +21,14 @@ Public Class PageOtherFeedback
     End Sub
 
     Private Sub BtnRefresh_Click(sender As Object, e As EventArgs) Handles BtnRefresh.Click
-        ModFeedback.ResetCache()
         LoadIssues()
     End Sub
 
     Private Sub BtnSubmit_Click(sender As Object, e As EventArgs) Handles BtnSubmit.Click
-        If Not ModFeedback.IssuesEnabled() Then
-            If MyMsgBox("PCL TB 仓库尚未启用 GitHub Issues，无法提交反馈。" & vbCrLf &
-                        "请在 GitHub 仓库设置中开启：Settings → General → Features → Issues。" & vbCrLf &
-                        "是否现在打开设置页面？", "无法提交反馈", "打开设置", "取消") = 1 Then
-                OpenWebsite($"https://github.com/{IssueRepo}/settings")
-            End If
-            Return
-        End If
         OpenWebsite($"https://github.com/{IssueRepo}/issues/new")
     End Sub
 
     Private Sub LoadIssues()
-        If Not ModFeedback.IssuesEnabled() Then
-            Hint("PCL TB 仓库未启用 GitHub Issues，请在仓库设置中开启。", HintType.Blue)
-            PanProcessing.Children.Clear()
-            PanWaiting.Children.Clear()
-            PanFinished.Children.Clear()
-            Dim Tip As New TextBlock With {
-                .Text = "PCL TB 仓库尚未启用 GitHub Issues，因此无法显示反馈列表。" & vbCrLf &
-                        "请在 GitHub 仓库设置中开启：Settings → General → Features → Issues。" & vbCrLf &
-                        "开启后点击「刷新列表」即可加载。",
-                .FontSize = 13, .TextWrapping = TextWrapping.Wrap, .Opacity = 0.75, .Margin = New Thickness(0, 8, 0, 8)}
-            PanWaiting.Children.Add(Tip)
-            Return
-        End If
         PanProcessing.Children.Clear()
         PanWaiting.Children.Clear()
         PanFinished.Children.Clear()
@@ -76,9 +54,11 @@ Public Class PageOtherFeedback
                 End Try
             Next
             If Raw Is Nothing Then
+                Logger.Warn("[Feedback] 所有镜像均失败，无法获取反馈列表")
                 RunInUi(Sub() Hint("获取反馈列表失败，请检查网络后重试。", HintType.Red))
                 Return
             End If
+            Logger.Info($"[Feedback] 成功获取反馈列表，长度 {Raw.Length}")
 
             Dim Items As New List(Of JObject)
             Try

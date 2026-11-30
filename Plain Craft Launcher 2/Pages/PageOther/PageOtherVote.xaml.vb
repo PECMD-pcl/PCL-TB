@@ -18,33 +18,14 @@ Public Class PageOtherVote
     End Sub
 
     Private Sub BtnRefresh_Click(sender As Object, e As EventArgs) Handles BtnRefresh.Click
-        ModFeedback.ResetCache()
         LoadVotes()
     End Sub
 
     Private Sub BtnSubmit_Click(sender As Object, e As EventArgs) Handles BtnSubmit.Click
-        If Not ModFeedback.IssuesEnabled() Then
-            If MyMsgBox("PCL TB 仓库尚未启用 GitHub Issues，无法提交功能建议。" & vbCrLf &
-                        "请在 GitHub 仓库设置中开启：Settings → General → Features → Issues。" & vbCrLf &
-                        "是否现在打开设置页面？", "无法提交建议", "打开设置", "取消") = 1 Then
-                OpenWebsite($"https://github.com/{IssueRepo}/settings")
-            End If
-            Return
-        End If
         OpenWebsite($"https://github.com/{IssueRepo}/issues/new")
     End Sub
 
     Private Sub LoadVotes()
-        If Not ModFeedback.IssuesEnabled() Then
-            Hint("PCL TB 仓库未启用 GitHub Issues，请在仓库设置中开启。", HintType.Blue)
-            PanVotes.Children.Clear()
-            PanVotes.Children.Add(New TextBlock With {
-                .Text = "PCL TB 仓库尚未启用 GitHub Issues，因此无法显示功能建议。" & vbCrLf &
-                        "请在 GitHub 仓库设置中开启：Settings → General → Features → Issues。" & vbCrLf &
-                        "开启后点击「刷新列表」即可加载。",
-                .FontSize = 13, .TextWrapping = TextWrapping.Wrap, .Opacity = 0.75, .Margin = New Thickness(0, 8, 0, 8)})
-            Return
-        End If
         PanVotes.Children.Clear()
         Hint("正在获取功能建议……", Log:=False)
         RunInNewThread(
@@ -68,9 +49,11 @@ Public Class PageOtherVote
                 End Try
             Next
             If Raw Is Nothing Then
+                Logger.Warn("[Vote] 所有镜像均失败，无法获取功能建议")
                 RunInUi(Sub() Hint("获取功能建议失败，请检查网络后重试。", HintType.Red))
                 Return
             End If
+            Logger.Info($"[Vote] 成功获取建议列表，长度 {Raw.Length}")
             Dim Items As New List(Of JObject)
             Try
                 For Each Obj In JArray.Parse(Raw).Cast(Of JObject)()

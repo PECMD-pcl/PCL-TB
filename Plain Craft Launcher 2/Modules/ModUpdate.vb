@@ -134,7 +134,7 @@ Public Module ModUpdate
                     Return
                 End If
                 If CompareVersion(Release.VersionName, CurrentVersionTag()) <= 0 Then
-                    Logger.Info($"[Update] 已是最新版本（{VersionBaseName}）")
+                    Logger.Info($"[Update] 已是最新版本（{CurrentVersionTag()}）")
                     Return
                 End If
                 AskUpdate(Release)
@@ -156,7 +156,7 @@ Public Module ModUpdate
                     Return
                 End If
                 If CompareVersion(Release.VersionName, CurrentVersionTag()) <= 0 Then
-                    RunInUi(Sub() Hint($"当前版本 {VersionBaseName} 已是最新版本！", HintType.Green))
+                    RunInUi(Sub() Hint($"当前版本 {CurrentVersionTag()} 已是最新版本！", HintType.Green))
                     Return
                 End If
                 AskUpdate(Release)
@@ -172,7 +172,7 @@ Public Module ModUpdate
         If Not String.IsNullOrWhiteSpace(Release.Changelog) Then Desc = vbCrLf & vbCrLf & "更新内容：" & vbCrLf & Release.Changelog.Trim
         RunInUi(
         Sub()
-            If MyMsgBox($"检测到新版本 {Release.VersionName}，当前版本 {VersionBaseName}。" & vbCrLf &
+            If MyMsgBox($"检测到新版本 {Release.VersionName}，当前版本 {CurrentVersionTag()}。" & vbCrLf &
                         "是否立即下载并更新？" & Desc, "发现新版本", "立即更新", "稍后") = 1 Then
                 DownloadUpdate(Release)
             End If

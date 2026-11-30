@@ -515,7 +515,9 @@ GroupDone:
                     Dim Ext As String = If(File.ResourceType = ResourceTypes.Mod,
                         If(PathUtils.GetExtension(File.FileName) = "litemod", "litemod", "jar"),
                         If(PathUtils.GetExtension(File.FileName) = "mrpack", "mrpack", "zip"))
-                    Target = Dialogs.SaveFile("选择保存位置", FileName, DefaultFolder, {(Ext, Desc & "文件")})
+                    '【PCL TB】世界用专门的对话框标题（对齐 CE）
+                    Dim SaveTitle = If(File.ResourceType = ResourceTypes.Map, "选择世界安装位置 (saves 文件夹)", "选择保存位置")
+                    Target = Dialogs.SaveFile(SaveTitle, FileName, DefaultFolder, {(Ext, Desc & "文件")})
                     If Target Is Nothing Then Return
                     '构造步骤加载器
                     Dim LoaderName As String = Desc & "下载：" & PathUtils.GetFileNameWithoutExtension(Target) & " "

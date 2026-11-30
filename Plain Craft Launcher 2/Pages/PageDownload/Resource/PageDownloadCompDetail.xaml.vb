@@ -536,7 +536,7 @@ GroupDone:
                                 If Not FileUtils.Exists(Target) Then Throw New Exception("世界文件不存在：" & Target)
                                 FileUtils.ExtractToDirectory(Target, SaveDir, Task.CreateCancellationToken())
                                 FileUtils.Delete(Target) '解压后删除 zip，避免 saves 里留压缩包
-                                Logger.Info($"[世界安装] 已将 {PathUtils.GetFileName(Target)} 解压到 {SaveDir}")
+                                Logger.Info($"[世界安装] 已将 {System.IO.Path.GetFileName(Target)} 解压到 {SaveDir}")
                             Catch ex As Exception
                                 Logger.Error(ex, "[世界安装] 解压失败，世界文件已保留：" & Target)
                                 Throw

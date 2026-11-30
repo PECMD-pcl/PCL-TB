@@ -173,6 +173,8 @@ Public Class ResourceProject
                     Types = ResourceTypes.ResourcePack
                 ElseIf Website.Contains("/shaders/") Then
                     Types = ResourceTypes.Shader
+                ElseIf Website.Contains("/worlds/") Then
+                    Types = ResourceTypes.Map '【PCL TB】CurseForge 世界项目（classId=17）
                 Else
                     Types = ResourceTypes.DataPack
                 End If

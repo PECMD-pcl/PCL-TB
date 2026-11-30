@@ -214,7 +214,7 @@ Friend Module ModSecret
 #Region "更新"
 
     Friend Sub UpdateCheckByButton()
-        Hint("该版本中不包含更新功能……")
+        ModUpdate.CheckUpdateManually()
     End Sub
 
     Friend IsUpdateWaitingRestart As Boolean = False

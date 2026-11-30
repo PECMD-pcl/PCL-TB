@@ -484,7 +484,7 @@ Public Class FormMain
                 Dim CurseLine As String = If(String.IsNullOrEmpty(CurseForgeAPIKey),
                     "- CurseForge：已通过 MCMirror 公益镜像免 Key 调用；如需直连官方源，可设环境变量 PCL_CURSEFORGE_API_KEY",
                     "- CurseForge：已配置官方 API Key（直连官方源、镜像兜底），可直接使用")
-                MyMsgBox($"该版本中，以下特性的配置状态如下：{vbCrLf}{LoginLine}{vbCrLf}{CurseLine}{vbCrLf}- 更新与联网通知：为避免滥用隐患，本开源构建默认不包含自动更新与联网通知{vbCrLf}{vbCrLf}其余功能（主题切换、百宝箱等）在本开源构建中均已可用。", "PCL TB 开源版本 " & VersionBaseName & "-TB1")
+                MyMsgBox($"该版本中，以下特性的配置状态如下：{vbCrLf}{LoginLine}{vbCrLf}{CurseLine}{vbCrLf}- 更新与联网通知：支持从 GitHub Releases 检查更新并自动下载安装{vbCrLf}{vbCrLf}其余功能（主题切换、百宝箱等）在本开源构建中均已可用。", "PCL TB 开源版本 " & VersionBaseName & "-TB1")
             End If
         End Sub, "初始化", ThreadPriority.Lowest)
 

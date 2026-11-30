@@ -475,16 +475,15 @@ Public Class FormMain
             End Try
             '上报
             Telemetry("启动")
-            '【PCL TB 开源版】版本说明：每次启动都弹一次（打开一次显示一次）。
-            If VersionBranchMain = "OpenSource" Then
-                '说明内容按当前构建实际配置动态生成，避免误报已配置的项。
-                Dim LoginLine As String = If(String.IsNullOrEmpty(OAuthClientId),
-                    "- 正版登录：需自行向微软申请 Client ID，设置环境变量 PCL_MS_CLIENT_ID 或填入 ModSecret.vb",
-                    "- 正版登录：本构建已内置 Client ID，可直接使用")
-                Dim CurseLine As String = If(String.IsNullOrEmpty(CurseForgeAPIKey),
-                    "- CurseForge：已通过 MCMirror 公益镜像免 Key 调用；如需直连官方源，可设环境变量 PCL_CURSEFORGE_API_KEY",
-                    "- CurseForge：已配置官方 API Key（直连官方源、镜像兜底），可直接使用")
-                MyMsgBox($"该版本中，以下特性的配置状态如下：{vbCrLf}{LoginLine}{vbCrLf}{CurseLine}{vbCrLf}- 更新与联网通知：支持从 GitHub Releases 检查更新并自动下载安装{vbCrLf}{vbCrLf}其余功能（主题切换、百宝箱等）在本开源构建中均已可用。", "PCL TB 开源版本 " & VersionBaseName & "-TB1")
+            '【PCL TB Release 版】版本说明：仅首次启动弹一次，之后由标记跳过。
+            If Not Settings.Get(Of Boolean)("OpenSourceNoticeShown") Then
+                MyMsgBox($"欢迎使用 PCL TB {VersionBaseName}-TB1！{vbCrLf}{vbCrLf}" &
+                    "这是基于 Plain Craft Launcher 2 的第三方联机增强改版（Terracotta Bridge），" &
+                    "打通 PCL2 / PCL CE / HMCL 三方联机房间。{vbCrLf}{vbCrLf}" &
+                    "新增存档 / 截图 / 资源包 / 光影包 / 服务器管理，PCL CE 风格提示，以及专属品牌图标。{vbCrLf}{vbCrLf}" &
+                    "本版本为正版授权构建，已内置微软登录 Client ID，可直接登录。" & vbCrLf &
+                    "上游版权归龙腾猫跃、HerobrineXia 及 PCL 团队所有。", "PCL TB 版本说明")
+                Settings.Set("OpenSourceNoticeShown", True)
             End If
         End Sub, "初始化", ThreadPriority.Lowest)
 
@@ -1283,9 +1282,11 @@ Public Class FormMain
         OtherHelp = 0
         OtherAbout = 1
         OtherTest = 2
+        OtherFeedback = 3
         OtherDatapack = 4
         OtherLog = 5
         OtherGameLog = 6
+        OtherVote = 7
         InstanceOverall = 0
         InstanceSetup = 1
         InstanceModify = 2

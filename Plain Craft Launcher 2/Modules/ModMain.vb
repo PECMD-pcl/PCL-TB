@@ -507,6 +507,8 @@ EndHint:
     Public FrmOtherLeft As PageOtherLeft
     Public FrmOtherHelp As PageOtherHelp
     Public FrmOtherAbout As PageOtherAbout
+    Public FrmOtherFeedback As PageOtherFeedback
+    Public FrmOtherVote As PageOtherVote
     Public FrmOtherTest As PageOtherTest
     Public FrmOtherGameLog As PageOtherGameLog
     Public FrmOtherLog As PageOtherLog

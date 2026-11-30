@@ -1,0 +1,30 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PageOtherFeedback"
+    PanScroll="PanBack">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel Margin="25,10">
+            <local:MyCard Margin="0,15" Title="提交反馈">
+                <StackPanel Margin="25,42,23,18">
+                    <TextBlock Text="在提交反馈之前，先查找一下是否存在重复反馈，如果有重复反馈，那么请不要再次提交反馈，这样会加剧维护者的负担……&#13;注意：此页面未展示所有的反馈，如需查看更多反馈，请前往 GitHub。"
+                               FontSize="13" TextWrapping="Wrap" LineHeight="22" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <local:MyButton x:Name="BtnSubmit" Text="前往反馈" Height="32" MinWidth="120" Padding="13,0" ColorType="Highlight" />
+                        <local:MyButton x:Name="BtnRefresh" Text="刷新列表" Height="32" MinWidth="110" Padding="13,0" Margin="12,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="正在处理">
+                <StackPanel x:Name="PanProcessing" Margin="20,42,20,16" />
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="等待处理">
+                <StackPanel x:Name="PanWaiting" Margin="20,42,20,16" />
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="已完成">
+                <StackPanel x:Name="PanFinished" Margin="20,42,20,16" />
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

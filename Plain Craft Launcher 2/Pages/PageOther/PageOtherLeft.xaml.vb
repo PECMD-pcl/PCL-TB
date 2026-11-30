@@ -49,7 +49,7 @@ Public Class PageOtherLeft
     ''' <summary>
     ''' 勾选事件改变页面。
     ''' </summary>
-    Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemAbout.Check, ItemHelp.Check, ItemTest.Check, ItemGameLog.Check, ItemLog.Check, ItemDatapack.Check
+    Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemAbout.Check, ItemHelp.Check, ItemTest.Check, ItemGameLog.Check, ItemLog.Check, ItemDatapack.Check, ItemFeedback.Check, ItemVote.Check
         '尚未初始化控件属性时，sender.Tag 为 Nothing，会导致切换到页面 0
         '若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         If sender.Tag IsNot Nothing Then PageChange(Val(sender.Tag))
@@ -70,6 +70,12 @@ Public Class PageOtherLeft
             Case FormMain.PageSubType.OtherGameLog
                 If FrmOtherGameLog Is Nothing Then FrmOtherGameLog = New PageOtherGameLog
                 Return FrmOtherGameLog
+            Case FormMain.PageSubType.OtherFeedback
+                If FrmOtherFeedback Is Nothing Then FrmOtherFeedback = New PageOtherFeedback
+                Return FrmOtherFeedback
+            Case FormMain.PageSubType.OtherVote
+                If FrmOtherVote Is Nothing Then FrmOtherVote = New PageOtherVote
+                Return FrmOtherVote
             Case FormMain.PageSubType.OtherLog
                 If FrmOtherLog Is Nothing Then FrmOtherLog = New PageOtherLog
                 Return FrmOtherLog
@@ -133,36 +139,16 @@ Public Class PageOtherLeft
         FrmOtherHelp.SearchBox.Text = ""
     End Sub
 
-    '打开网页
-    Private Sub TryFeedback(sender As Object, e As RouteEventArgs) Handles ItemFeedback.Changed
-        If Not ItemFeedback.Checked Then Return
-        TryFeedback()
-        e.Handled = True
-    End Sub
+
+
+    ''' <summary>兼容旧入口：切到反馈页面。</summary>
     Public Shared Sub TryFeedback()
-        If False.Equals(PageSetupSystem.IsLauncherNewest) Then
-            If MyMsgBox($"你的 PCL 不是最新版，因此无法提交反馈。{vbCrLf}请在更新后，确认该问题在最新版中依然存在，然后再提交反馈。", "无法提交反馈", "更新", "取消") = 1 Then
-                UpdateCheckByButton()
-            End If
-            Return
-        End If
-        Select Case MyMsgBox("在提交新反馈前，建议先搜索反馈列表，以避免重复提交。" & vbCrLf & "如果无法打开该网页，请使用 VPN 改善网络环境。",
-                    "反馈", "提交新反馈", "查看反馈列表", "取消")
-            Case 1
-                Feedback(True, False)
-            Case 2
-                OpenWebsite("https://github.com/Meloong-Git/PCL/issues/")
-        End Select
+        If FrmMain IsNot Nothing Then FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.Other, .SubType = FormMain.PageSubType.OtherFeedback})
     End Sub
-    Private Sub TryVote(sender As Object, e As RouteEventArgs) Handles ItemVote.Changed
-        If Not ItemVote.Checked Then Return
-        TryVote()
-        e.Handled = True
-    End Sub
+
+    ''' <summary>兼容旧入口：切到投票页面。</summary>
     Public Shared Sub TryVote()
-        If MyMsgBox("是否要打开新功能投票网页？" & vbCrLf & "如果无法打开该网页，请使用 VPN 改善网络环境。",
-                    "新功能投票", "打开", "取消") = 2 Then Return
-        OpenWebsite("https://github.com/Meloong-Git/PCL/discussions/categories/%E5%8A%9F%E8%83%BD%E6%8A%95%E7%A5%A8?discussions_q=category%3A%E5%8A%9F%E8%83%BD%E6%8A%95%E7%A5%A8+sort%3Adate_created")
+        If FrmMain IsNot Nothing Then FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.Other, .SubType = FormMain.PageSubType.OtherVote})
     End Sub
 
 End Class

@@ -37,7 +37,7 @@ Public Class PageInstanceScreenshot
 
     Private Sub LoadFileList()
         '【PCL TB】首屏 Loaded 与紧随的 Refresh 会在同一帧内重复调用，300ms 内跳过重复扫描
-        Dim NowTick As Long = Environment.TickCount64
+        Dim NowTick As Integer = Environment.TickCount
         If NowTick - LastLoadTick < 300 AndAlso LastLoadTick > 0 Then Return
         LastLoadTick = NowTick
         Logger.Info("[Screenshot] 刷新截图文件")

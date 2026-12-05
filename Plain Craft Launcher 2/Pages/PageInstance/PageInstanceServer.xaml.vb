@@ -294,6 +294,31 @@ Public Class PageInstanceServer
 
 #End Region
 
+    ''' <summary>
+    ''' 【PCL TB】清理 MOTD 中的 § 颜色码与不可见控制符，避免显示为方块或乱码。
+    ''' </summary>
+    Private Shared Function CleanMotdText(Text As String) As String
+        If String.IsNullOrEmpty(Text) Then Return ""
+        Dim Sb As New Text.StringBuilder()
+        Dim i As Integer = 0
+        While i < Text.Length
+            '§X：跳过 § 及其后一个格式/颜色字符
+            If Text(i) = "§"c AndAlso i + 1 < Text.Length Then
+                i += 2
+                Continue While
+            End If
+            Dim Ch As Char = Text(i)
+            '去掉不可见控制符（保留换行和制表）
+            If Char.IsControl(Ch) AndAlso Ch <> ControlChars.Lf AndAlso Ch <> ControlChars.Cr AndAlso Ch <> ControlChars.Tab Then
+                i += 1
+                Continue While
+            End If
+            Sb.Append(Ch)
+            i += 1
+        End While
+        Return Sb.ToString().Replace(vbCrLf, " ").Replace(vbLf, " ").Replace(vbCr, " ")
+    End Function
+
 #Region "操作"
 
     Private Sub BtnRefresh_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnRefresh.Click, BtnRefreshTop.Click

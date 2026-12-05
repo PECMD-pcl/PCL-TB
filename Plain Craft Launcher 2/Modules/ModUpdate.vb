@@ -42,7 +42,9 @@ Public Module ModUpdate
 
     Private Function CompareVersion(NewVer As String, OldVer As String) As Integer
         Dim A = ParseVersionParts(NewVer), B = ParseVersionParts(OldVer)
-        For i As Integer = 0 To 3
+        '【PCL TB】必须比较全部 5 位（主版本 4 段 + TB 号）。
+        '此前只比到下标 3，导致 2.99.0.1-TB1 与 -TB2 被判为相等，永远扫不到更新。
+        For i As Integer = 0 To Math.Min(A.Length, B.Length) - 1
             If A(i) <> B(i) Then Return If(A(i) > B(i), 1, -1)
         Next
         Return 0

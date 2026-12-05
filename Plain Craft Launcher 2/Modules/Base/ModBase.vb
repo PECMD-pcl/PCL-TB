@@ -6,7 +6,12 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "2.99.0.2" '显示用版本名 TB2修复版
+    '【PCL TB 特殊约定】VersionBaseName 用于更新比较（对齐 GitHub tag v2.99.0.2-TB2），
+    'VersionDisplayBase 用于界面显示（2.99.0.1-TB2）。二者故意不一致：
+    '老 TB1 用户 exe 的比较逻辑只比主版本前 4 位，只有第 4 位=2 才能扫到更新；
+    '而软件界面希望继续显示 TB1 系列的品牌版本号 2.99.0.1。
+    Public Const VersionBaseName As String = "2.99.0.2" '更新比较用版本名（对齐 GitHub tag）
+    Public Const VersionDisplayBase As String = "2.99.0.1" '【PCL TB】界面显示用版本名
     Public Const TbPatch As Integer = 2 '【PCL TB】TB 改版小版本号（TB2=2）
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
@@ -16,7 +21,7 @@ Public Module ModBase
 #End If
 
     '版本信息
-    Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionBaseName & "-TB2"
+    Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionDisplayBase & "-TB2"
 #If DEBUG Then
     Public Const BuildTypeDisplay As String = "开发版"
     Public Const BuildType As BuildTypes = BuildTypes.Debug

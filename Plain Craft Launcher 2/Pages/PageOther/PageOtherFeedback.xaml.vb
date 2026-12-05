@@ -87,9 +87,13 @@ Public Class PageOtherFeedback
         For Each Obj In Items
             Dim Labels = Obj("labels")?.Select(Function(l) If(l("name")?.ToString, "").ToLower).ToList
             Dim State As String = If(Obj("state")?.ToString, "open").ToLower
-            Dim IsDone = State = "closed" OrElse
+            '【PCL TB】GitHub 新版 issue status（Backlog / In progress / Done）优先于 label
+            Dim StatusCat As String = If(Obj("status")?("category")?.ToString, "").ToLower
+            Dim StatusName As String = If(Obj("status")?("name")?.ToString, "").ToLower
+            Dim IsDone = State = "closed" OrElse StatusCat = "completed" OrElse
                          (Labels IsNot Nothing AndAlso Labels.Any(Function(l) l.Contains("完成") OrElse l.Contains("done") OrElse l.Contains("已修复")))
-            Dim IsProgress = Labels IsNot Nothing AndAlso Labels.Any(Function(l) l.Contains("处理") OrElse l.Contains("progress") OrElse l.Contains("bug"))
+            Dim IsProgress = StatusCat = "in_progress" OrElse StatusCat = "inprogress" OrElse StatusName.Contains("progress") OrElse
+                             (Labels IsNot Nothing AndAlso Labels.Any(Function(l) l.Contains("处理") OrElse l.Contains("progress") OrElse l.Contains("bug")))
             If IsDone Then
                 Finished.Add(Obj)
             ElseIf IsProgress Then

@@ -125,7 +125,7 @@ Public Class PageOtherFeedback
             Dim Stack As New StackPanel With {.VerticalAlignment = VerticalAlignment.Center}
             Dim LabTitle As New TextBlock With {
                 .Text = Title, .FontSize = 13, .TextTrimming = TextTrimming.CharacterEllipsis,
-                .Foreground = New SolidColorBrush(CType(Application.Current.Resources("ColorBrush1"), Color))}
+                .Foreground = DirectCast(Application.Current.Resources("ColorBrush1"), SolidColorBrush)}
             Dim LabSub As New TextBlock With {
                 .Text = $"{Category}  {User} | {DateText}", .FontSize = 11, .Opacity = 0.6, .Margin = New Thickness(0, 2, 0, 0)}
             Stack.Children.Add(LabTitle)

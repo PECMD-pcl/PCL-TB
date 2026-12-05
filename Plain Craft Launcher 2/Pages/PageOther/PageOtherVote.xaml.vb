@@ -89,7 +89,7 @@ Public Class PageOtherVote
             Dim Stack As New StackPanel With {.VerticalAlignment = VerticalAlignment.Center}
             Stack.Children.Add(New TextBlock With {
                 .Text = Title, .FontSize = 13, .TextTrimming = TextTrimming.CharacterEllipsis,
-                .Foreground = New SolidColorBrush(CType(Application.Current.Resources("ColorBrush1"), Color))})
+                .Foreground = DirectCast(Application.Current.Resources("ColorBrush1"), SolidColorBrush)})
             Stack.Children.Add(New TextBlock With {.Text = $"提交者：{User} | {DateText}", .FontSize = 11, .Opacity = 0.6, .Margin = New Thickness(0, 2, 0, 0)})
             Grid.Children.Add(Stack)
             Dim Btn As New MyButton With {.Text = "查看详情", .Height = 28, .Padding = New Thickness(13, 0, 13, 0), .Margin = New Thickness(10, 0, 0, 0)}

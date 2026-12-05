@@ -143,7 +143,11 @@ Public Class PageInstanceServer
         Dim IconCol As New StackPanel With {.Orientation = Orientation.Vertical, .Margin = New Thickness(0, 0, 16, 0), .VerticalAlignment = VerticalAlignment.Center}
         '服务器图标（favicon 或默认字母）
         Dim IconBorder As New Border With {.Width = 48, .Height = 48, .CornerRadius = New CornerRadius(4), .Background = New SolidColorBrush(New MyColor("#6A5ACD"))}
-        Dim Initial = If(String.IsNullOrEmpty(S.Name), S.Address.First().ToString(), S.Name.First().ToString()).ToUpper()
+        '【PCL TB】空 Name / 空 Address 时取首字母会抛 InvalidOperationException，加保护
+        Dim InitialSource As String = If(S.Name, "")
+        If String.IsNullOrEmpty(InitialSource) Then InitialSource = If(S.Address, "")
+        If String.IsNullOrEmpty(InitialSource) Then InitialSource = "?"
+        Dim Initial = InitialSource.First().ToString().ToUpper()
         Dim IconTb As New TextBlock With {.Text = Initial, .FontSize = 22, .FontWeight = FontWeights.Bold, .Foreground = Brushes.White, .HorizontalAlignment = HorizontalAlignment.Center, .VerticalAlignment = VerticalAlignment.Center}
         IconBorder.Child = IconTb
         IconCol.Children.Add(IconBorder)
@@ -252,14 +256,10 @@ Public Class PageInstanceServer
             UiRefs.TryGetValue(Target, Refs)
             If Refs Is Nothing Then Continue For
             Task.Run(Sub()
+                         '【PCL TB】去掉双重 Task.Run：外层已在线程池，直接同步 Ping 即可
                          Dim R As ModMcPing.Result
                          Try
-                             Dim PingTask = Task.Run(Function() ModMcPing.Ping(Target.Address, Target.Port))
-                             If PingTask.Wait(8000) Then
-                                 R = PingTask.Result
-                             Else
-                                 R = New ModMcPing.Result With {.ErrorMessage = "连接超时（8秒）"}
-                             End If
+                             R = ModMcPing.Ping(Target.Address, Target.Port)
                          Catch ex As Exception
                              R = New ModMcPing.Result With {.ErrorMessage = ex.Message}
                          End Try
@@ -267,7 +267,7 @@ Public Class PageInstanceServer
                              RunInUi(Sub()
                                          If Refs.Motd IsNot Nothing Then
                                              If R.Success Then
-                                                 Refs.Motd.Text = If(String.IsNullOrEmpty(R.Motd), R.VersionName, R.Motd)
+                                                 Refs.Motd.Text = CleanMotdText(If(String.IsNullOrEmpty(R.Motd), R.VersionName, R.Motd))
                                                  Refs.Motd.Foreground = New SolidColorBrush(New MyColor("#2E7D32"))
                                              Else
                                                  Refs.Motd.Text = "无法连接：" & R.ErrorMessage

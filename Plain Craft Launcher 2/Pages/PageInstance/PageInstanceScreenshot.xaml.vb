@@ -13,6 +13,7 @@ Public Class PageInstanceScreenshot
     Private IsLoadedOnce As Boolean = False
     Private AppendLock As Boolean = False
     Private Offset As Integer = 0
+    Private LastLoadTick As Long = 0
 
 #Region "加载与刷新"
 
@@ -35,6 +36,10 @@ Public Class PageInstanceScreenshot
     End Sub
 
     Private Sub LoadFileList()
+        '【PCL TB】首屏 Loaded 与紧随的 Refresh 会在同一帧内重复调用，300ms 内跳过重复扫描
+        Dim NowTick As Long = Environment.TickCount64
+        If NowTick - LastLoadTick < 300 AndAlso LastLoadTick > 0 Then Return
+        LastLoadTick = NowTick
         Logger.Info("[Screenshot] 刷新截图文件")
         FileList.Clear()
         If Directory.Exists(ScreenshotPath) Then

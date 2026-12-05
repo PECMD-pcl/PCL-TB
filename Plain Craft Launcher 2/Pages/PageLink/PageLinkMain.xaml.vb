@@ -443,8 +443,6 @@ Public Class PageLinkMain
     Private ClientAddress As String = Nothing
     'Terracotta / 陶瓦联机：访客心跳（成员注册）所需状态
     '房主侧的成员列表由访客周期发送的 ("c","player_ping") 维护；不发则房主永远只显示自己。
-    'Scaffolding 握手指纹（官方 Terracotta 客户端使用的 16 字节常量），房主原样回显用于校验。
-    Private Shared ReadOnly ScaffoldFingerprint As Byte() = {&H41, &H57, &H48, &H44, &H86, &H37, &H40, &H59, &H57, &H44, &H92, &H43, &H96, &H99, &H85, &H1}
     Private GuestMachineId As String = Guid.NewGuid().ToString()
     Private GuestScaffoldPort As Integer = 0
     Private GuestHeartbeatActive As Boolean = False
@@ -864,18 +862,7 @@ Public Class PageLinkMain
     ''' </summary>
     Public Shared Sub ProcessStop()
         Try
-            '关闭未捕获的进程
-            For Each ProcessObject In Process.GetProcesses
-                If ProcessObject.Id = ProcessCore?.Id Then Continue For
-                If ProcessObject.ProcessName <> "联机模块" AndAlso ProcessObject.ProcessName <> "联机模块 CLI" Then Continue For
-                Try
-                    Logger.Info($"停止残留的联机模块，PID：{ProcessObject.Id}，进程名：{ProcessObject.ProcessName}")
-                    ProcessObject.Kill()
-                    ProcessObject.Close()
-                Catch exx As Exception
-                    Logger.Warn(exx, $"结束进程失败（{ProcessObject.ProcessName}，PID {ProcessObject.Id}）")
-                End Try
-            Next
+            '【PCL TB】只结束自身启动的联机模块，不按进程名遍历杀进程，避免误杀其他多开实例的模块
             '关闭由自身启动的进程
             If ProcessCore IsNot Nothing AndAlso Not ProcessCore.HasExited Then
                 Logger.Info($"停止所启动的联机模块，PID：{ProcessCore.Id}")
@@ -1737,7 +1724,28 @@ Public Class PageLinkMain
         k += 1
         Dim Sb As New Text.StringBuilder()
         While k < Json.Length AndAlso Json(k) <> """"c
-            If Json(k) = "\"c AndAlso k + 1 < Json.Length Then k += 1
+            If Json(k) = "\"c AndAlso k + 1 < Json.Length Then
+                k += 1
+                '【PCL TB】解码 \uXXXX，否则跨启动器中文名会变成 u4E2D 之类的乱码
+                If Json(k) = "u"c AndAlso k + 4 < Json.Length Then
+                    Dim Hex As String = Json.Substring(k + 1, 4)
+                    Dim Code As Integer = 0
+                    If Integer.TryParse(Hex, Globalization.NumberStyles.HexNumber, Globalization.CultureInfo.InvariantCulture, Code) Then
+                        Sb.Append(ChrW(Code))
+                        k += 5
+                        Continue While
+                    End If
+                End If
+                '常见转义：\ 和 " 保留原字符
+                Select Case Json(k)
+                    Case "n"c : Sb.Append(vbLf)
+                    Case "r"c : Sb.Append(vbCr)
+                    Case "t"c : Sb.Append(vbTab)
+                    Case Else : Sb.Append(Json(k))
+                End Select
+                k += 1
+                Continue While
+            End If
             Sb.Append(Json(k))
             k += 1
         End While

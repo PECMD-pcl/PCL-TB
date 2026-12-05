@@ -92,7 +92,8 @@ Public Class PageOtherFeedback
             Dim StatusName As String = If(Obj("status")?("name")?.ToString, "").ToLower
             Dim IsDone = State = "closed" OrElse StatusCat = "completed" OrElse
                          (Labels IsNot Nothing AndAlso Labels.Any(Function(l) l.Contains("完成") OrElse l.Contains("done") OrElse l.Contains("已修复")))
-            Dim IsProgress = StatusCat = "in_progress" OrElse StatusCat = "inprogress" OrElse StatusName.Contains("progress") OrElse
+            '【PCL TB】GitHub 的 "In progress" 状态 category 实际是 "started"
+            Dim IsProgress = StatusCat = "in_progress" OrElse StatusCat = "inprogress" OrElse StatusCat = "started" OrElse StatusName.Contains("progress") OrElse
                              (Labels IsNot Nothing AndAlso Labels.Any(Function(l) l.Contains("处理") OrElse l.Contains("progress") OrElse l.Contains("bug")))
             If IsDone Then
                 Finished.Add(Obj)

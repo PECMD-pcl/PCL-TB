@@ -11,10 +11,16 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
-            If LastVersion < 417 Then 'PCL TB 2.99.0.1-TB2
-                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：下载页「世界」分类与资源收藏夹，世界下载后自动解压安装"))
-                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：毛玻璃界面样式、界面字体导入/颜色/大小、窗口圆角与动画速度设置"))
+            If LastVersion < 418 Then 'PCL TB 2.99.0.1-TB2
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：CE 风格反馈页与新功能投票页，从 GitHub Issues 拉取并按状态分组"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：界面字体导入/颜色/大小、窗口圆角与动画速度设置"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：启动时检查更新，支持自动下载并替换（GitHub Releases）"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "优化：修复联机模块误杀多开进程、剪贴板邀请码、中文名乱码等问题"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "修复：可与原版 PCL 同时打开（独立单例互斥体）"))
+            End If
+            If LastVersion < 417 Then 'PCL TB 2.99.0.1-TB1
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：下载页「世界」分类与资源收藏夹，世界下载后自动解压安装"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：毛玻璃界面样式"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "优化：设置页界面样式与个性化选项"))
             End If
             If LastVersion < 415 Then 'Release 2.99.0.1

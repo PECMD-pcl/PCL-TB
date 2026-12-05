@@ -11,6 +11,9 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 419 Then 'PCL TB 2.99.0.2-TB2
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "修复：从 TB1 检查更新时扫不到新版本的问题（版本比较漏掉 TB 号）"))
+            End If
             If LastVersion < 418 Then 'PCL TB 2.99.0.1-TB2
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：CE 风格反馈页与新功能投票页，从 GitHub Issues 拉取并按状态分组"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：界面字体导入/颜色/大小、窗口圆角与动画速度设置"))

@@ -6,7 +6,7 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "2.99.0.1" '显示用版本名
+    Public Const VersionBaseName As String = "2.99.0.2" '显示用版本名
     Public Const TbPatch As Integer = 2 '【PCL TB】TB 改版小版本号（TB2=2）
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then

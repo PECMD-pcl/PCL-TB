@@ -1,4 +1,4 @@
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -350,8 +350,10 @@
     <Compile Include="Pages\PageInstance\PageInstanceSaves.xaml.vb">
       <DependentUpon>PageInstanceSaves.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageInstance\SaveMapWindow.vb" />
     <Compile Include="Modules\Minecraft\ModLevelNbt.vb" />
     <Compile Include="Modules\Minecraft\ModMcPing.vb" />
+    <Compile Include="Modules\Minecraft\ModSave.vb" />
     <Compile Include="Pages\PageInstance\PageInstanceSetup.xaml.vb">
       <DependentUpon>PageInstanceSetup.xaml</DependentUpon>
     </Compile>

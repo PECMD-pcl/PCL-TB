@@ -31,7 +31,7 @@ Public Class PageInstanceLeft
     ''' 勾选事件改变页面。
     ''' </summary>
     Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemOverall.Check, ItemMod.Check, ItemModDisabled.Check, ItemSetup.Check, ItemModify.Check, ItemExport.Check,
-        ItemSaves.Check, ItemScreenshot.Check, ItemResourcePack2.Check, ItemShader.Check, ItemServer.Check
+        ItemSaves.Check, ItemContent.Check, ItemScreenshot.Check, ItemResourcePack2.Check, ItemShader.Check, ItemServer.Check
         '尚未初始化控件属性时，sender.Tag 为 Nothing，会导致切换到页面 0
         '若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         If sender.Tag Is Nothing Then Return
@@ -55,6 +55,10 @@ Public Class PageInstanceLeft
         End If
         If sender Is ItemSaves Then
             PageChange(FormMain.PageSubType.InstanceSaves)
+            Return
+        End If
+        If sender Is ItemContent Then
+            PageChange(FormMain.PageSubType.InstanceContent)
             Return
         End If
         '其余入口的兜底（若将来新增占位项会走这里）。
@@ -102,6 +106,9 @@ Public Class PageInstanceLeft
             Case FormMain.PageSubType.InstanceSaves
                 If FrmInstanceSaves Is Nothing Then FrmInstanceSaves = New PageInstanceSaves
                 Return FrmInstanceSaves
+            Case FormMain.PageSubType.InstanceContent
+                If FrmInstanceContent Is Nothing Then FrmInstanceContent = New PageInstanceResource
+                Return FrmInstanceContent
             Case Else
                 Throw New Exception("未知的版本设置子页面种类：" & ID)
         End Select

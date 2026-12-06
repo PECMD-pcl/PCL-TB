@@ -160,6 +160,16 @@
       <HintPath>Resources\Ookii.Dialogs.Wpf.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Resources\Microsoft.Web.WebView2.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Resources\Microsoft.Web.WebView2.Wpf.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -351,9 +361,11 @@
       <DependentUpon>PageInstanceSaves.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PageInstance\SaveMapWindow.vb" />
+    <Compile Include="Pages\PageInstance\SaveMapBrowserWindow.vb" />
     <Compile Include="Modules\Minecraft\ModLevelNbt.vb" />
     <Compile Include="Modules\Minecraft\ModMcPing.vb" />
     <Compile Include="Modules\Minecraft\ModSave.vb" />
+    <Compile Include="Modules\Minecraft\ModSaveBlueMap.vb" />
     <Compile Include="Pages\PageInstance\PageInstanceSetup.xaml.vb">
       <DependentUpon>PageInstanceSetup.xaml</DependentUpon>
     </Compile>
@@ -809,6 +821,7 @@
     <Compile Include="Modules\Base\MyBitmap.vb" />
     <Compile Include="Modules\ModMain.vb" />
     <Compile Include="Modules\Base\ModBase.vb" />
+    <Compile Include="Modules\Base\ModWebView2.vb" />
     <Compile Include="My Project\AssemblyInfo.vb">
       <SubType>Code</SubType>
     </Compile>

@@ -360,6 +360,9 @@
     <Compile Include="Pages\PageInstance\PageInstanceSaves.xaml.vb">
       <DependentUpon>PageInstanceSaves.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageInstance\PageInstanceSchematic.xaml.vb">
+      <DependentUpon>PageInstanceSchematic.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\PageInstance\PageInstanceResource.xaml.vb">
       <DependentUpon>PageInstanceResource.xaml</DependentUpon>
     </Compile>
@@ -368,6 +371,7 @@
     <Compile Include="Modules\Minecraft\ModLevelNbt.vb" />
     <Compile Include="Modules\Minecraft\ModMcPing.vb" />
     <Compile Include="Modules\Minecraft\ModSave.vb" />
+    <Compile Include="Modules\Minecraft\ModSchematic.vb" />
     <Compile Include="Modules\Minecraft\ModSaveBlueMap.vb" />
     <Compile Include="Pages\PageInstance\PageInstanceSetup.xaml.vb">
       <DependentUpon>PageInstanceSetup.xaml</DependentUpon>
@@ -661,6 +665,10 @@
     <Page Include="Pages\PageInstance\PageInstanceResourcePack.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\PageInstance\PageInstanceSchematic.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\PageInstance\PageInstanceResource.xaml">
       <Generator>MSBuild:Compile</Generator>

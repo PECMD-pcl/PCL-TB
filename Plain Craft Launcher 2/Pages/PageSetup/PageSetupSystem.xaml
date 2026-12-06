@@ -128,6 +128,13 @@
                         <local:MyComboBoxItem Content="仅在有重大漏洞更新时显示提示" />
                         <local:MyComboBoxItem Content="关闭更新提示" />
                     </local:MyComboBox>
+                    <!--【PCL TB】更新通道：正式版 / PRE 预发布版 -->
+                    <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="更新通道" Margin="0,0,25,0" Grid.Row="1" />
+                    <local:MyComboBox x:Name="ComboTbUpdateChannel" local:SettingService.Key="TbUpdateChannel" Grid.Column="1" Grid.Row="1"
+                                      ToolTip="正式版：仅接收稳定版本；PRE 版：可接收预发布测试版，可能不稳定">
+                        <local:MyComboBoxItem Content="正式版（仅稳定版本）" />
+                        <local:MyComboBoxItem Content="PRE 版（含预发布测试版）" />
+                    </local:MyComboBox>
                     <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="启动器公告" Margin="0,0,25,0" Grid.Row="2" />
                     <local:MyComboBox x:Name="ComboSystemActivity" local:SettingService.Key="SystemSystemActivity" Grid.Column="1" Grid.Row="2">
                         <local:MyComboBoxItem Content="显示所有公告" ToolTip="显示包括启动器功能调查、活动等在内的全部公告" />

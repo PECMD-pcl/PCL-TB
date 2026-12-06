@@ -1,0 +1,37 @@
+<!-- PCL TB 官方公告主页：由 PECMD-pcl/PCL-TB 仓库托管，随版本更新。
+     启动器默认主页指向本文件的 raw 地址。更新时间：2026-12-06 -->
+
+<local:MyCard Title="PCL TB · Terracotta Bridge" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" FontSize="15" FontWeight="Bold"
+                   Text="打通 PCL2 / PCL CE / HMCL 三方联机房间" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                   Text="PCL TB 是基于 Plain Craft Launcher 的第三方联机增强改版（非官方分支）。当前最新版本 2.99.0.2-TB2。" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" FontSize="11" Foreground="#8C7721"
+                   Text="如果你是旧版本且检查更新没有反应，请到 GitHub Releases 页面手动下载最新版。" />
+        <local:MyButton Margin="0,10,0,4" Height="35" HorizontalAlignment="Left" Padding="20,0,20,0"
+                    ColorType="Highlight" Text="前往 GitHub 下载最新版"
+                    EventType="打开网页" EventData="https://github.com/PECMD-pcl/PCL-TB/releases" />
+    </StackPanel>
+</local:MyCard>
+
+<local:MyCard Title="2.99.0.2-TB2 更新内容" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <local:MyHint Text="修复：旧版本检查更新扫不到新版本的问题（版本比较漏掉 TB 号）" />
+        <TextBlock TextWrapping="Wrap" Margin="0,8,0,4"
+                   Text="新增 · CE 风格反馈页与新功能投票页，从 GitHub Issues 拉取并按状态分组展示。" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                   Text="新增 · 界面字体导入 / 颜色 / 大小、窗口圆角与动画速度设置。" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                   Text="修复 · 可与原版 PCL 同时打开；联机模块不再误杀多开进程；跨启动器中文名不再乱码。" />
+    </StackPanel>
+</local:MyCard>
+
+<local:MyCard Title="声明" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+    <StackPanel Margin="25,40,23,15">
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                   Text="本项目为第三方二次创作，与 PCL 官方团队无隶属关系。上游版权归龙腾猫跃、HerobrineXia 及 PCL 团队所有。" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                   Text="遵循上游《PCL 分发有限许可》与《PCL 存储库合理使用指南》。喜欢 PCL 请赞助上游开发者。" />
+    </StackPanel>
+</local:MyCard>

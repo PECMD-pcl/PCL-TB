@@ -43,6 +43,8 @@ Public Class Settings
         New Setting("NetworkProxyPassword", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("NetworkEnableDoh", False, Source:=Sources.Registry),
         New Setting("ResourceFavorites", "", Source:=Sources.Registry),
+        New Setting("ResourceFavoritesFolders", "", Source:=Sources.Registry),
+        New Setting("BlueMapAcceptDownload", False),
         New Setting("SystemSystemUpdate", 0),
         New Setting("TbUpdateChannel", 0),
         New Setting("SystemSystemActivity", 0),

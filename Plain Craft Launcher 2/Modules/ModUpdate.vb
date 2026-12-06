@@ -66,7 +66,7 @@ Public Module ModUpdate
     End Function
 
     Private Function CurrentVersionTag() As String
-        Return VersionBaseName & "-TB" & TbPatch.ToString
+        Return VersionBaseName & "-TB" & TbPatch.ToString & VersionPreSuffix
     End Function
 
 #End Region

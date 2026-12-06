@@ -315,19 +315,28 @@ Public Class PageInstanceSaves
                                           Sub(Text) RunInUi(Sub() Hint(Text)))
                 RunInUi(Sub() Hint("渲染完成，正在启动网页服务器…"))
                 Dim Url As String = ModSaveBlueMap.StartServer(Info, JavaExe)
-                RunInUi(
+                RunInUiWait(
                 Sub()
                     Button.IsEnabled = True
-                    Dim MapWindow As New SaveMapBrowserWindow(Url, Info.Name)
-                    MapWindow.Owner = Window.GetWindow(Me)
-                    OpenMapWindows(Info.Path) = MapWindow
-                    AddHandler MapWindow.Closed,
-                    Sub()
-                        OpenMapWindows.Remove(Info.Path)
+                    Try
+                        Dim MapWindow As New SaveMapBrowserWindow(Url, Info.Name)
+                        Dim OwnerWindow = Window.GetWindow(Me)
+                        If OwnerWindow IsNot Nothing Then MapWindow.Owner = OwnerWindow
+                        OpenMapWindows(Info.Path) = MapWindow
+                        AddHandler MapWindow.Closed,
+                        Sub()
+                            OpenMapWindows.Remove(Info.Path)
+                            ModSaveBlueMap.StopServer(Info.Path)
+                        End Sub
+                        MapWindow.Show()
+                        Hint("已打开 BlueMap 3D 地图预览。", HintType.Green)
+                    Catch ex As Exception
+                        'RunInUi 是异步投递，异常不会传到外层 catch，必须在此捕获
+                        Logger.Error(ex, $"打开 BlueMap 浏览器窗口失败：{Info.Path}")
                         ModSaveBlueMap.StopServer(Info.Path)
-                    End Sub
-                    MapWindow.Show()
-                    Hint("已打开 BlueMap 3D 地图预览。", HintType.Green)
+                        Hint("BlueMap 地图窗口打开失败：" & ex.Message & "，已改用内置 3D 预览。", HintType.Red)
+                        OpenMap3DWindow(Info, Button)
+                    End Try
                 End Sub)
             Catch ex As Exception
                 Logger.Error(ex, $"BlueMap 渲染失败：{Info.Path}")

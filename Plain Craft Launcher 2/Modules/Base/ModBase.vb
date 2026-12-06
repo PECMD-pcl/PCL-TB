@@ -16,7 +16,7 @@ Public Module ModBase
 #End If
 
     '版本信息
-    Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionBaseName & "-TB3"
+    Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionBaseName & "-TB3-PRE1"
 #If DEBUG Then
     Public Const BuildTypeDisplay As String = "开发版"
     Public Const BuildType As BuildTypes = BuildTypes.Debug

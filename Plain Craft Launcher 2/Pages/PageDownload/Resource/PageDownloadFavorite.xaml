@@ -3,17 +3,40 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d" x:Class="PageDownloadFavorite"
-    PanScroll="PanBack">
+    PanScroll="PanBack" Grid.IsSharedSizeScope="True">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel Margin="10,25,10,10">
-            <local:MyCard x:Name="CardHint" Margin="15,0,15,15" Title="收藏夹">
-                <Grid Margin="25,40,23,15">
-                    <TextBlock x:Name="LabHint" Text="这里显示你收藏的资源。在资源列表里点击卡片右上角的星标即可收藏。" FontSize="13"
-                               Foreground="{DynamicResource ColorBrushGray2}" TextWrapping="Wrap" />
+            <local:MyCard Margin="15,0,15,15" Title="我的收藏">
+                <Grid Margin="20,40,20,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- 左侧：分类列表 -->
+                    <StackPanel Margin="0,0,12,0">
+                        <local:MyButton x:Name="BtnAddFolder" Text="新建收藏夹" Padding="10,0" Height="32"
+                                        HorizontalAlignment="Stretch" Margin="0,0,0,10" ToolTip="新建一个收藏夹，把收藏分类整理" />
+                        <local:MyScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="PanFolders" />
+                        </local:MyScrollViewer>
+                    </StackPanel>
+                    <!-- 右侧：收藏列表 -->
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                        <Grid Height="30" Margin="0,0,0,8">
+                            <TextBlock x:Name="LabCurrentFolder" VerticalAlignment="Center" FontSize="14" Text="全部收藏" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="LabCount" FontSize="12" Margin="0,0,10,0"
+                                           Foreground="{StaticResource ColorBrushGray3}" Text="" />
+                                <local:MyButton x:Name="BtnBatchMove" Text="批量移动" Padding="10,0" Height="26"
+                                                ToolTip="把勾选的收藏移动到其他收藏夹" />
+                            </StackPanel>
+                        </Grid>
+                        <local:MyCheckBox x:Name="CheckAll" Text="全选" Height="22" Margin="0,0,0,4" />
+                        <local:MyHint x:Name="HintEmpty" Theme="Blue" HasBorder="True" Visibility="Collapsed" Margin="0,6,0,6"
+                                      Text="这个分类还没有收藏。在资源列表点击星标即可收藏。" />
+                        <StackPanel x:Name="PanFavorites" />
+                    </StackPanel>
                 </Grid>
-            </local:MyCard>
-            <local:MyCard Margin="15,0,15,15" Title="已收藏的资源">
-                <StackPanel x:Name="PanFavorites" Margin="15,40,15,15" />
             </local:MyCard>
         </StackPanel>
     </local:MyScrollViewer>

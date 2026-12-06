@@ -8,6 +8,7 @@ Public Module ModBase
     '下列版本信息由更新器自动修改
     Public Const VersionBaseName As String = "2.99.0.1" '显示用版本名
     Public Const TbPatch As Integer = 3 '【PCL TB】TB 改版小版本号（TB3=3）
+    Public Const VersionPreSuffix As String = "-PRE1" '【PCL TB】预发布后缀，正式版改为空串
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
     Public Const VersionCode As Integer = 415 '正式版
@@ -16,7 +17,7 @@ Public Module ModBase
 #End If
 
     '版本信息
-    Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionBaseName & "-TB3-PRE1"
+    Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionBaseName & "-TB3" & VersionPreSuffix
 #If DEBUG Then
     Public Const BuildTypeDisplay As String = "开发版"
     Public Const BuildType As BuildTypes = BuildTypes.Debug

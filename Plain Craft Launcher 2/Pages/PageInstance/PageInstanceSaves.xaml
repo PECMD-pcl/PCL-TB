@@ -26,26 +26,51 @@
                 </Grid>
             </local:MyCard>
             <StackPanel Margin="10,25,10,10" x:Name="PanContent">
-                <local:MySearchBox x:Name="SearchBox" Margin="15,0,15,15" HintText="搜索存档……" />
                 <local:MyCard Margin="15,0,15,15" Title="存档管理">
-                    <Grid Height="35" Margin="25,40,23,15">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-                        </Grid.ColumnDefinitions>
-                        <local:MyButton Grid.Column="0" MinWidth="130" Text="打开文件夹" Padding="13,0" Margin="0,0,16,0"
-                                        HorizontalAlignment="Left" x:Name="BtnOpenFolder" ColorType="Highlight" />
-                        <local:MyButton Grid.Column="1" MinWidth="130" Text="导入存档" Padding="13,0" Margin="0,0,16,0"
-                                        HorizontalAlignment="Left" x:Name="BtnImport" />
-                        <local:MyButton Grid.Column="2" MinWidth="110" Text="刷新列表" Padding="13,0" Margin="0,0,16,0"
-                                        HorizontalAlignment="Left" x:Name="BtnRefresh" />
-                        <TextBlock Grid.Column="3" VerticalAlignment="Center" x:Name="LabCount" Text="" Foreground="{StaticResource ColorBrushGray1}" />
-                    </Grid>
+                    <StackPanel Margin="25,40,23,15">
+                        <Grid Height="28">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="排序" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <local:MyComboBox x:Name="ComboSort" Grid.Column="1" Width="150" SelectedIndex="0">
+                                <local:MyComboBoxItem Content="最近游玩" />
+                                <local:MyComboBoxItem Content="游玩时长" />
+                                <local:MyComboBoxItem Content="存档大小" />
+                                <local:MyComboBoxItem Content="存档名称" />
+                            </local:MyComboBox>
+                            <local:MyRadioButton x:Name="BtnFilterAll" Grid.Column="2" Text="全部存档" ColorType="Highlight" Checked="True" Margin="18,0,4,0" />
+                            <local:MyRadioButton x:Name="BtnFilterAbandoned" Grid.Column="3" Text="疑似废弃" ColorType="Highlight" Margin="4,0" />
+                            <TextBlock x:Name="LabStatus" Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="{StaticResource ColorBrushGray3}" Text="尚未扫描" />
+                        </Grid>
+                        <Grid Height="35" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <local:MyButton Grid.Column="0" MinWidth="120" Text="重新扫描" Padding="13,0" Margin="0,0,15,0"
+                                            HorizontalAlignment="Left" x:Name="BtnRefresh" ColorType="Highlight" />
+                            <local:MyButton Grid.Column="1" MinWidth="140" Text="打开存档文件夹" Padding="13,0" Margin="0,0,15,0"
+                                            HorizontalAlignment="Left" x:Name="BtnOpenFolder" />
+                            <local:MyButton Grid.Column="2" MinWidth="110" Text="导入存档" Padding="13,0" Margin="0,0,15,0"
+                                            HorizontalAlignment="Left" x:Name="BtnImport" />
+                        </Grid>
+                        <local:MyHint x:Name="HintEmpty" Theme="Blue" HasBorder="True" Visibility="Collapsed" Margin="0,12,0,0"
+                                      Text="这个版本还没有存档。进入游戏创建一个世界后再回来看看吧。" />
+                    </StackPanel>
                 </local:MyCard>
                 <local:MyCard Margin="15,0,15,15" Title="存档列表">
-                    <StackPanel x:Name="PanList" Margin="15,40,15,15" />
+                    <StackPanel x:Name="PanList" Margin="15,40,15,15">
+                        <StackPanel x:Name="PanItems" />
+                        <local:MyButton x:Name="BtnLoadMore" Text="加载更多" HorizontalAlignment="Center" Padding="24,0" Margin="0,4,0,10"
+                                        Visibility="Collapsed" />
+                    </StackPanel>
                 </local:MyCard>
             </StackPanel>
         </Grid>

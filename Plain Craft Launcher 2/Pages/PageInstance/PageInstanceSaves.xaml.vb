@@ -3,7 +3,7 @@ Imports System.Windows.Media.Imaging
 
 ''' <summary>
 ''' 游戏实例存档页：扫描存档、NBT 解析（游玩时长/死亡次数/种子）、缩略图、背包查看、3D 地形预览、疑似废弃筛选。
-''' 从 PCL FE 移植（存档解析 ModSave.vb + 3D 预览 SaveMapWindow.vb），去掉 BlueMap/WebView2 依赖，直接用内置 3D 预览。
+''' 从 PCL FE 完整移植：存档解析 ModSave.vb + BlueMap 3D 预览 + 内置 3D 预览 SaveMapWindow.vb。
 ''' 保留 TB 原有的导入存档 / 拖放功能。
 ''' </summary>
 Public Class PageInstanceSaves
@@ -18,6 +18,7 @@ Public Class PageInstanceSaves
     Private SuppressFilterEvent As Boolean = False
     Private IsLoadedOnce As Boolean = False
     Private ReadOnly ThumbCache As New System.Collections.Concurrent.ConcurrentDictionary(Of String, BitmapSource)(StringComparer.OrdinalIgnoreCase)
+    Private Shared ReadOnly OpenMapWindows As New Dictionary(Of String, SaveMapBrowserWindow)(StringComparer.OrdinalIgnoreCase)
 
 #Region "加载与刷新"
 
@@ -215,7 +216,7 @@ Public Class PageInstanceSaves
             .Margin = New Thickness(0, 0, 8, 0),
             .ToolTip = "用独立窗口打开可旋转、缩放的 3D 地形预览（首次需要读取区块）"
         }
-        AddHandler BtnMap.Click, Sub(sender As Object, e As EventArgs) OpenMap3DWindow(Info, BtnMap)
+        AddHandler BtnMap.Click, Sub(sender As Object, e As EventArgs) OpenMapPreview(Info, BtnMap)
         PanButtons.Children.Add(BtnMap)
         Dim BtnOpen As New MyButton With {
             .Text = "打开",
@@ -275,6 +276,70 @@ Public Class PageInstanceSaves
         Sub()
             Dim Text As String = ModSave.ReadInventoryText(Info, PageInstanceLeft.Instance)
             RunInUi(Sub() MyMsgBox(Text, $"背包 - {Info.Name}"))
+        End Sub)
+    End Sub
+
+    Private Sub OpenMapPreview(Info As ModSave.SaveInfo, Button As MyButton)
+        Dim Existing As SaveMapBrowserWindow = Nothing
+        If OpenMapWindows.TryGetValue(Info.Path, Existing) Then
+            If Existing IsNot Nothing AndAlso Existing.IsLoaded Then
+                If Existing.WindowState = WindowState.Minimized Then Existing.WindowState = WindowState.Normal
+                Existing.Activate()
+                Existing.Topmost = True
+                Existing.Topmost = False
+                Hint("3D 地图预览已打开。", HintType.Blue)
+                Return
+            End If
+            OpenMapWindows.Remove(Info.Path)
+        End If
+
+        If Not Settings.Get(Of Boolean)("BlueMapAcceptDownload") Then
+            If MyMsgBox("3D 地图预览使用 BlueMap 官方渲染器（MIT 开源）。" & vbCrLf &
+                        "首次使用需要从 GitHub 下载渲染器（约 7MB），并从 Mojang 官方下载 Minecraft 客户端资源（约 25MB）用于生成方块模型和材质。" & vbCrLf & vbCrLf &
+                        "继续即表示你已阅读并接受 Minecraft EULA，且拥有 Minecraft Java 版正版授权。是否继续？",
+                        "启用 BlueMap 3D 地图", "同意并继续", "取消", IsWarn:=True) <> 1 Then
+                Hint("已取消。", HintType.Blue)
+                Return
+            End If
+            Settings.Set("BlueMapAcceptDownload", True)
+        End If
+
+        Button.IsEnabled = False
+        Hint("正在准备 BlueMap 渲染器…")
+        RunInThread(
+        Sub()
+            Try
+                If Not ModSaveBlueMap.PrepareJar() Then Throw New Exception("渲染器下载失败")
+                Dim JavaExe As String = ModSaveBlueMap.GetJavaExe()
+                ModSaveBlueMap.RenderSave(Info, JavaExe, PageInstanceLeft.Instance,
+                                          Sub(Text) RunInUi(Sub() Hint(Text)))
+                RunInUi(Sub() Hint("渲染完成，正在启动网页服务器…"))
+                Dim Url As String = ModSaveBlueMap.StartServer(Info, JavaExe)
+                RunInUi(
+                Sub()
+                    Button.IsEnabled = True
+                    Dim MapWindow As New SaveMapBrowserWindow(Url, Info.Name)
+                    MapWindow.Owner = Window.GetWindow(Me)
+                    OpenMapWindows(Info.Path) = MapWindow
+                    AddHandler MapWindow.Closed,
+                    Sub()
+                        OpenMapWindows.Remove(Info.Path)
+                        ModSaveBlueMap.StopServer(Info.Path)
+                    End Sub
+                    MapWindow.Show()
+                    Hint("已打开 BlueMap 3D 地图预览。", HintType.Green)
+                End Sub)
+            Catch ex As Exception
+                Logger.Error(ex, $"BlueMap 渲染失败：{Info.Path}")
+                RunInUi(
+                Sub()
+                    Button.IsEnabled = True
+                    Dim Reason As String = ex.Message
+                    If Reason.Length > 160 Then Reason = Reason.Substring(0, 160) & "…（详情见日志）"
+                    Hint("BlueMap 渲染失败：" & Reason & "，已改用内置 3D 预览。", HintType.Red)
+                    OpenMap3DWindow(Info, Button)
+                End Sub)
+            End Try
         End Sub)
     End Sub
 

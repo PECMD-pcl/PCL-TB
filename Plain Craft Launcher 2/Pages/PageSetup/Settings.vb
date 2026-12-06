@@ -44,6 +44,7 @@ Public Class Settings
         New Setting("NetworkEnableDoh", False, Source:=Sources.Registry),
         New Setting("ResourceFavorites", "", Source:=Sources.Registry),
         New Setting("SystemSystemUpdate", 0),
+        New Setting("TbUpdateChannel", 0),
         New Setting("SystemSystemActivity", 0),
         New Setting("SystemSystemTelemetry", True, Source:=Sources.Registry),
         New Setting("CacheDrops", "", Source:=Sources.Registry),

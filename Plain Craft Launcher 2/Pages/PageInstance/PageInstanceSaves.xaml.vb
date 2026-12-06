@@ -438,7 +438,7 @@ Public Class PageInstanceSaves
             Dim Count As Integer = 0
             For Each Src As String In SourcePaths
                 If Not Directory.Exists(Src) Then Continue For
-                Dim Name As String = PathUtils.GetFileName(Src.TrimEnd("\"c, "/"c))
+                Dim Name As String = IO.Path.GetFileName(Src.TrimEnd("\"c, "/"c))
                 Dim Dest As String = Target & Name
                 If Directory.Exists(Dest) Then Dest = Target & Name & "_" & Date.Now.ToString("yyyyMMddHHmmss")
                 DirectoryUtils.Copy(Src, Dest)

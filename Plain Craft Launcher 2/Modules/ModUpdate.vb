@@ -10,6 +10,8 @@ Public Module ModUpdate
 
     Private Const UpdateRepo As String = "PECMD-pcl/PCL-TB"
     Private Const UpdateApi As String = "https://api.github.com/repos/" & UpdateRepo & "/releases/latest"
+    '【PCL TB】PRE 通道：取 releases 列表（含 prerelease），GitHub 按创建时间倒序
+    Private Const UpdateApiAll As String = "https://api.github.com/repos/" & UpdateRepo & "/releases?per_page=10"
     Private ReadOnly UpdateMirrors As String() = {"https://ghfast.top/", "https://gh-proxy.com/", "https://ghproxy.net/"}
 
     Public Class UpdateRelease
@@ -28,7 +30,16 @@ Public Module ModUpdate
         '提取 -TBn 后缀作为第 4 位（TB1=1）
         Dim TbNum As Integer = 0
         Dim Idx As Integer = Ver.IndexOf("-TB", StringComparison.OrdinalIgnoreCase)
-        If Idx >= 0 Then Integer.TryParse(New String(Ver.Substring(Idx + 3).Where(Function(c) Char.IsDigit(c)).ToArray()), TbNum)
+        If Idx >= 0 Then
+            '【PCL TB】只取 -TB 后连续的数字，遇到 -PRE1 等后缀即停止，避免把 PRE1 的 1 也并进去（TB3-PRE1→31）
+            Dim TbDigits As New Text.StringBuilder()
+            Dim P As Integer = Idx + 3
+            While P < Ver.Length AndAlso Char.IsDigit(Ver(P))
+                TbDigits.Append(Ver(P))
+                P += 1
+            End While
+            Integer.TryParse(TbDigits.ToString(), TbNum)
+        End If
         Dim Core As String = If(Idx >= 0, Ver.Substring(0, Idx), Ver)
         For Each Seg As String In Core.Split("."c)
             Dim Num As Integer = 0
@@ -37,6 +48,10 @@ Public Module ModUpdate
         Next
         Do While Parts.Count < 3 : Parts.Add(0) : Loop
         Parts.Add(TbNum)
+        '【PCL TB】第 6 位：预发布标记。正式版=1，PRE/快照=0。
+        '这样正式版 TB3 会大于预发布 TB3-PRE1（PRE 用户能收到正式版更新），
+        '同时 TB3-PRE1 仍大于 TB2（PRE 通道能提示老版本升级）。
+        Parts.Add(If(Ver.IndexOf("-PRE", StringComparison.OrdinalIgnoreCase) >= 0, 0, 1))
         Return Parts.ToArray()
     End Function
 
@@ -72,10 +87,13 @@ Public Module ModUpdate
     End Function
 
     Private Function FetchLatestRelease() As UpdateRelease
+        '【PCL TB】根据更新通道选择 API：正式版用 latest（跳过 prerelease），PRE 版用 releases 列表（含测试版）
+        Dim UsePre As Boolean = Settings.Get(Of Integer)("TbUpdateChannel") = 1
+        Dim ApiUrl As String = If(UsePre, UpdateApiAll, UpdateApi)
         Dim Raw As String = Nothing
         For Each Prefix As String In (New String() {""}).Concat(UpdateMirrors)
             Try
-                Raw = UpdateHttpGet(Prefix & UpdateApi)
+                Raw = UpdateHttpGet(Prefix & ApiUrl)
                 If Raw IsNot Nothing Then Exit For
             Catch ex As Exception
                 Logger.Info($"[Update] {If(Prefix = "", "直连", Prefix)}获取失败：{ex.Message}")
@@ -83,7 +101,16 @@ Public Module ModUpdate
         Next
         If String.IsNullOrEmpty(Raw) Then Return Nothing
         Try
-            Dim Json = JObject.Parse(Raw)
+            Dim Json As JObject
+            If UsePre Then
+                '列表取第一项（最新发布，含 prerelease）
+                Dim Arr = JArray.Parse(Raw)
+                If Arr.Count = 0 Then Return Nothing
+                Json = TryCast(Arr(0), JObject)
+                If Json Is Nothing Then Return Nothing
+            Else
+                Json = JObject.Parse(Raw)
+            End If
             Dim Tag As String = If(Json("tag_name")?.ToString, "").Trim.TrimStart("v"c, "V"c)
             If Tag = "" Then Return Nothing
             Dim Rel As New UpdateRelease With {.VersionName = Tag}

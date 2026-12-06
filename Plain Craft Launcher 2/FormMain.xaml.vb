@@ -1310,7 +1310,6 @@ Public Class FormMain
         InstanceShader = 8
         InstanceResourcePack = 9
         InstanceSaves = 10
-        InstanceContent = 11
         InstanceSchematic = 12
     End Enum
     ''' <summary>

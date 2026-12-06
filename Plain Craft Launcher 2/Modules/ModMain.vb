@@ -531,6 +531,7 @@ EndHint:
     Public FrmInstanceShader As PageInstanceShader
     Public FrmInstanceResourcePack As PageInstanceResourcePack
     Public FrmInstanceSaves As PageInstanceSaves
+Public FrmInstanceContent As PageInstanceResource
     Public FrmInstanceMod As PageInstanceMod
     Public FrmInstanceModDisabled As PageInstanceModDisabled
     Public FrmInstanceSetup As PageInstanceSetup

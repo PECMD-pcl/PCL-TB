@@ -324,6 +324,9 @@
     <Compile Include="Pages\PageLaunch\PageLoginNideSkin.xaml.vb">
       <DependentUpon>PageLoginNideSkin.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageLink\PageLinkFriends.xaml.vb">
+      <DependentUpon>PageLinkFriends.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\PageLink\PageLinkMain.xaml.vb">
       <DependentUpon>PageLinkMain.xaml</DependentUpon>
     </Compile>
@@ -635,6 +638,10 @@
     <None Include="Resources\Custom.xaml">
       <SubType>Designer</SubType>
     </None>
+    <Page Include="Pages\PageLink\PageLinkFriends.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Pages\PageLink\PageLinkMain.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>

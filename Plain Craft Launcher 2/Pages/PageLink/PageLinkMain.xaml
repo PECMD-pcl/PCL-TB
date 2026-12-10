@@ -5,6 +5,8 @@
              mc:Ignorable="d" x:Class="PageLinkMain"
              d:DesignWidth="800" d:DesignHeight="800">
     <Grid>
+        <!--【PCL TB】联机好友列表视图（由设置"联机页面"切换） -->
+        <Frame x:Name="FrameFriends" Visibility="Collapsed" NavigationUIVisibility="Hidden" />
         <Grid x:Name="PanLoad">
             <local:MyCard HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="CardLoad" MinWidth="300">
                 <Grid>

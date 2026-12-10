@@ -62,8 +62,22 @@ Public Class PageLinkMain
 
     '页面动画兼容
     Private Sub UpdatePanelVisibility() Handles Me.PageEnter
-        FrmLinkMain.PanSelect.Visibility = If(LinkState = LinkStates.Waiting, Visibility.Visible, Visibility.Collapsed)
-        FrmLinkMain.PanFinish.Visibility = If(LinkState = LinkStates.Finished, Visibility.Visible, Visibility.Collapsed)
+        '【PCL TB】联机页面模式：0=原版房间，1=好友列表（保留原版页面，在联机设置中切换）
+        Dim FriendsMode As Boolean = Settings.Get(Of Integer)("LinkPageMode") = 1
+        If FriendsMode Then
+            If FrameFriends.Content Is Nothing Then FrameFriends.Navigate(New PageLinkFriends())
+            FrameFriends.Visibility = Visibility.Visible
+            FrmLinkMain.PanLoad.Visibility = Visibility.Collapsed
+            FrmLinkMain.PanSelect.Visibility = Visibility.Collapsed
+            FrmLinkMain.PanFinish.Visibility = Visibility.Collapsed
+            FrmLinkMain.PanAlways.Visibility = Visibility.Collapsed
+        Else
+            FrameFriends.Visibility = Visibility.Collapsed
+            FrmLinkMain.PanLoad.Visibility = Visibility.Visible
+            FrmLinkMain.PanSelect.Visibility = If(LinkState = LinkStates.Waiting, Visibility.Visible, Visibility.Collapsed)
+            FrmLinkMain.PanFinish.Visibility = If(LinkState = LinkStates.Finished, Visibility.Visible, Visibility.Collapsed)
+            FrmLinkMain.PanAlways.Visibility = Visibility.Visible
+        End If
     End Sub
 
 #End Region
@@ -1323,6 +1337,38 @@ Public Class PageLinkMain
     ''' 若尚未成功获取过则为 Nothing，但保证在加载完成后至少是一个列表。
     ''' </summary>
     Private Peers As List(Of Peer) = Nothing
+
+    '【PCL TB】联机好友列表：对外暴露当前已连接成员（供 PageLinkFriends 使用）
+    Public Class OnlineMember
+        Public Property Name As String = ""
+        Public Property Ip As String = ""
+        Public Property Ping As Double = 0
+        Public Property Relayed As Boolean = False
+        Public Property IsHost As Boolean = False
+        Public Property Nat As String = ""
+    End Class
+
+    Public Function GetOnlineMembers() As List(Of OnlineMember)
+        Dim Result As New List(Of OnlineMember)
+        If Peers Is Nothing Then Return Result
+        For Each P In Peers
+            Result.Add(New OnlineMember With {
+                .Name = P.Name,
+                .Ip = P.Ipv4,
+                .Ping = P.Ping,
+                .Relayed = P.Relay,
+                .IsHost = (P.Type = Peer.Types.Server),
+                .Nat = P.NATType.ToString()
+            })
+        Next
+        Return Result.OrderByDescending(Function(m) m.IsHost).ThenBy(Function(m) m.Ping).ToList()
+    End Function
+
+    Public Shared ReadOnly Property IsLinkConnected As Boolean
+        Get
+            Return LinkState = LinkStates.Finished
+        End Get
+    End Property
     ''' <summary>
     ''' 自己的 NAT 类型。
     ''' </summary>

@@ -216,7 +216,7 @@ Public Module ModUpdate
     Private UpdateProgressBar As ProgressBar = Nothing
     Private UpdateProgressLabel As TextBlock = Nothing
 
-    Private Sub UpdateProgressShow(Title As String)
+    Public Sub UpdateProgressShow(Title As String)
         RunInUi(Sub()
                     Try
                         If UpdateProgressWindow IsNot Nothing Then Return
@@ -239,7 +239,7 @@ Public Module ModUpdate
                 End Sub)
     End Sub
 
-    Private Sub UpdateProgressSet(Percent As Integer, Text As String)
+    Public Sub UpdateProgressSet(Percent As Integer, Text As String)
         RunInUi(Sub()
                     Try
                         If UpdateProgressBar Is Nothing Then Return
@@ -250,7 +250,7 @@ Public Module ModUpdate
                 End Sub)
     End Sub
 
-    Private Sub UpdateProgressClose()
+    Public Sub UpdateProgressClose()
         RunInUi(Sub()
                     Try : UpdateProgressWindow?.Close() : Catch : End Try
                     UpdateProgressWindow = Nothing
@@ -259,7 +259,7 @@ Public Module ModUpdate
                 End Sub)
     End Sub
 
-    Private Function UpdateDownloadFile(Url As String, Target As String) As Boolean
+    Public Function UpdateDownloadFile(Url As String, Target As String) As Boolean
         For Each Prefix As String In (New String() {""}).Concat(UpdateMirrors)
             Dim TempFile As String = Target & ".part"
             Dim SourceText As String = If(Prefix = "", "直连", Prefix.TrimEnd("/"c))

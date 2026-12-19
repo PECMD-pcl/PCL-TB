@@ -11,6 +11,12 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 421 Then 'PCL TB 2.99.1.1-TB3
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：联机好友列表（房间成员 + 本地好友），可在联机设置切换页面"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：CE 风格独立投影原理图页，支持 litematic/schematic 预览"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：存档页完整功能、3D 地图预览、收藏夹分类与更新通道"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "修复：版本设置打不开、主页加载失败、成员列表显示公共节点等问题"))
+            End If
             If LastVersion < 420 Then 'PCL TB 2.99.0.1-TB3
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：默认主页显示 PCL TB 官方公告，可查看最新版本与手动下载入口"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "修复：老 TB1 发布版无更新功能，公告中提示手动下载最新版本"))
@@ -126,6 +132,9 @@ Public Class FormMain
             '3：BUG+ IMP* FEAT-
             '2：BUG* IMP-
             '1：BUG-
+            If LastVersion < 422 Then 'Snapshot 2.99.1.1-TB3
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "主线版本更新至 2.99.1.1，新增联机好友列表与投影原理图功能"))
+            End If
             If LastVersion < 416 Then 'Snapshot 2.99.0.1
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "删除：MC 下载功能相关入口"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(1, "优化：为设置更新添加部分黑名单"))
@@ -490,7 +499,7 @@ Public Class FormMain
             Telemetry("启动")
             '【PCL TB Release 版】版本说明：仅首次启动弹一次，之后由标记跳过。
             If Not Settings.Get(Of Boolean)("OpenSourceNoticeShown") Then
-                MyMsgBox($"欢迎使用 PCL TB {VersionBaseName}-TB1！{vbCrLf}{vbCrLf}" &
+                MyMsgBox($"欢迎使用 PCL TB {VersionBaseName}-TB{TbPatch}！{vbCrLf}{vbCrLf}" &
                     "这是基于 Plain Craft Launcher 2 的第三方联机增强改版（Terracotta Bridge），" &
                     "打通 PCL2 / PCL CE / HMCL 三方联机房间。{vbCrLf}{vbCrLf}" &
                     "新增存档 / 截图 / 资源包 / 光影包 / 服务器管理，PCL CE 风格提示，以及专属品牌图标。{vbCrLf}{vbCrLf}" &

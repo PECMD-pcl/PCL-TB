@@ -15,7 +15,7 @@ Friend Module ModSecret
     '  2) 直接把下面空串改成你的“应用程序(客户端) ID”
     '注册要点：账户类型选“仅个人 Microsoft 帐户”，不要加重定向 URI，
     '          在“身份验证→高级设置”里开启“允许公共客户端流”，并启用 Live SDK 支持。
-    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "")
+    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "1074030e-f30a-4720-81fa-928dd45e414b")
     'CurseForge API Key
     Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "")
     '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}
@@ -223,13 +223,10 @@ Friend Module ModSecret
     Public Sub UpdateReplace(ProcessId As Integer, OldFileName As String, NewFileName As String, TriggerRestart As Boolean)
     End Sub
 
-    ''' <summary>
-    ''' 确保 PathTemp/Latest.exe 是最新正式版的 PCL，它会被用于整合包打包。
-    ''' 如果不是，则下载一个。
-    ''' </summary>
-    Friend Sub DownloadLatestPCL(Optional LoaderToSyncProgress As LoaderBase = Nothing)
+    Friend Function DownloadLatestPCL(TargetBuildType As BuildTypes, LoaderToSyncProgress As LoaderBase) As String
         '注意：如果要自行实现这个功能，请换用另一个文件路径，以免与官方版本冲突
-    End Sub
+        Return $"{Paths.AppDataThenName}UpdateBase.{TargetBuildType}.exe"
+    End Function
 
 #End Region
 

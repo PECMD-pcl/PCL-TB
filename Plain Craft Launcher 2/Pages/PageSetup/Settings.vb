@@ -28,7 +28,6 @@ Public Class Settings
         New Setting("SystemCount", 0, Source:=Sources.Registry, Encrypted:=True),
         New Setting("SystemLaunchCount", 0, Source:=Sources.Registry, Encrypted:=True),
         New Setting("SystemLastVersionReg", 0, Source:=Sources.Registry, Encrypted:=True),
-        New Setting("SystemHighestSavedBetaVersionReg", 0, Source:=Sources.Registry, Encrypted:=True),
         New Setting("SystemHighestBetaVersionReg", 0, Source:=Sources.Registry, Encrypted:=True),
         New Setting("SystemHighestAlphaVersionReg", 0, Source:=Sources.Registry, Encrypted:=True),
         New Setting("SystemHelpVersion", 0, Source:=Sources.Registry),
@@ -45,6 +44,8 @@ Public Class Settings
         New Setting("ResourceFavorites", "", Source:=Sources.Registry),
         New Setting("ResourceFavoritesFolders", "", Source:=Sources.Registry),
         New Setting("BlueMapAcceptDownload", False),
+        New Setting("UiFirewallGuideShown", False), '【PCL TB】防火墙引导是否已显示
+        New Setting("UiAutoSyncOfficialSaves", False), '【PCL TB】自动同步官方存档
         New Setting("SystemSystemUpdate", 0),
         New Setting("TbUpdateChannel", 0),
         New Setting("SystemSystemActivity", 0),
@@ -134,12 +135,12 @@ Public Class Settings
         New Setting("LinkFriends", ""), '【PCL TB】好友列表 JSON
         New Setting("ToolHelpChinese", True, Source:=Sources.Registry),
         New Setting("ToolDownloadThread", 63, Source:=Sources.Registry),
-        New Setting("ToolDownloadSpeed", 42, Source:=Sources.Registry, OnChanged:=AddressOf ModNet.UpdateNetTaskSpeedLimitHigh),
+        New Setting("ToolDownloadSpeed", 42, Source:=Sources.Registry, OnChanged:=AddressOf UpdateNetTaskSpeedLimitHigh),
         New Setting("ToolDownloadSource", 1, Source:=Sources.Registry),
         New Setting("ToolDownloadVersion", 1, Source:=Sources.Registry),
         New Setting("ToolDownloadTranslate", 0, Source:=Sources.Registry),
         New Setting("ToolDownloadTranslateV2", 1, Source:=Sources.Registry),
-        New Setting("ToolDownloadCert", False, Source:=Sources.Registry, OnChanged:=AddressOf ModNet.ShouldValidateSslCertificateOnLogin),
+        New Setting("ToolDownloadCert", True, Source:=Sources.Registry, OnChanged:=AddressOf ShouldValidateSslCertificateOnLogin),
         New Setting("ToolDownloadMod", 2, Source:=Sources.Registry),
         New Setting("ToolModLocalNameStyle", 0, Source:=Sources.Registry),
         New Setting("ToolUpdateRelease", False, Source:=Sources.Registry),
@@ -227,6 +228,15 @@ Public Class Settings
         New Setting("VersionServerList", "", Source:=Sources.Instance),
         New Setting("VersionServerAuthServer", "", Source:=Sources.Instance)
     }).ToDictionary(Function(e) e.Key)
+
+    ''' <summary>
+    ''' 可能影响安全性的设置列表。
+    ''' </summary>
+    Public Shared UnsafeSettings As String() = {
+        "LaunchAdvanceRun", "LaunchAdvanceJvm", "LaunchAdvanceGame", "UiCustomNet", "HintCustomCommand", "LaunchArgumentJavaAll", "LaunchArgumentJavaSelect",
+        "SystemSystemCache", "LaunchFolderSelect", "LaunchFolders", "ToolDownloadCert", "CacheAuthServerServer",
+        "VersionAdvanceRun", "VersionAdvanceJvm", "VersionAdvanceGame", "VersionArgumentJavaSelect", "VersionServerNide", "VersionServerAuthServer"
+    }
 
     Public Enum Sources
         Normal
@@ -333,6 +343,7 @@ Public Class Settings
         Dim Entry As Setting = Nothing
         If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException("未找到设置项：" & Key)
         If Entry.Encrypted Then Throw New InvalidOperationException("禁止写入加密设置项：" & Key)
+        If UnsafeSettings.Contains(Key) AndAlso Not CustomEvent.SafetyConfirm("即将修改设置：" & Key & " → " & Value) Then Return
         [Set](Key, Value, Instance)
     End Sub
 

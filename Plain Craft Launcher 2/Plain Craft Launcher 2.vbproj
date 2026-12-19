@@ -288,6 +288,7 @@
     <Compile Include="Pages\PageDownload\Resource\PageDownloadFavorite.xaml.vb">
       <DependentUpon>PageDownloadFavorite.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Modules\Base\ModFirewall.vb" />
     <Compile Include="Modules\ModFavorite.vb" />
     <Compile Include="Pages\PageDownload\Resource\PageDownloadResourcePack.xaml.vb">
       <DependentUpon>PageDownloadResourcePack.xaml</DependentUpon>
@@ -835,6 +836,8 @@
     <Compile Include="Modules\Base\ModAnimation.vb" />
     <Compile Include="Modules\Base\MyBitmap.vb" />
     <Compile Include="Modules\ModMain.vb" />
+    <Compile Include="Modules\ModMedia.vb" />
+    <Compile Include="Modules\ModOfficialSaveSync.vb" />
     <Compile Include="Modules\Base\ModBase.vb" />
     <Compile Include="Modules\Base\ModWebView2.vb" />
     <Compile Include="My Project\AssemblyInfo.vb">

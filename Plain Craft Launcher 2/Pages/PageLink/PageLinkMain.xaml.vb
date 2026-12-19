@@ -1352,6 +1352,14 @@ Public Class PageLinkMain
         Dim Result As New List(Of OnlineMember)
         If Peers Is Nothing Then Return Result
         For Each P In Peers
+            '【PCL TB】只按名称特征过滤公共中继节点，不能按 Type/IPv4 过滤：
+            ' - CE/HMCL 玩家的 hostname 是 "PECMD"、"PCL2 房主" 等，会被判为 Types.Misc；
+            ' - --no-tun 模式下真实玩家的 ipv4 字段也可能为空。
+            '所以只有明确的中继服务器名称才排除。
+            Dim N = If(P.Name, "").ToLowerInvariant()
+            If N.StartsWith("publicserver") OrElse N.StartsWith("public.easytier") OrElse
+               N.StartsWith("public2.easytier") OrElse N.StartsWith("etnode") OrElse
+               N.Contains("relay") OrElse N.Contains("中继") Then Continue For
             Result.Add(New OnlineMember With {
                 .Name = P.Name,
                 .Ip = P.Ipv4,

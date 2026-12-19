@@ -6,14 +6,14 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "2.99.0.1" '显示用版本名
+    Public Const VersionBaseName As String = "2.99.1.1" '显示用版本名
     Public Const TbPatch As Integer = 3 '【PCL TB】TB 改版小版本号（TB3=3）
     Public Const VersionPreSuffix As String = "-PRE1" '【PCL TB】预发布后缀，正式版改为空串
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
-    Public Const VersionCode As Integer = 415 '正式版
+    Public Const VersionCode As Integer = 421 '正式版
 #Else
-    Public Const VersionCode As Integer = 416 '快照版
+    Public Const VersionCode As Integer = 422 '快照版
 #End If
 
     '版本信息

@@ -40,8 +40,8 @@ Public Class PageDownloadFavorite
         PanFolders.Children.Clear()
         PanFolders.Children.Add(MakeFolderButton("全部收藏", Nothing))
         PanFolders.Children.Add(MakeFolderButton("未分类", "未分类"))
-        For Each Name In ModFavorite.GetFolders()
-            PanFolders.Children.Add(MakeFolderButton(Name, Name))
+        For Each FolderName In ModFavorite.GetFolders()
+            PanFolders.Children.Add(MakeFolderButton(FolderName, FolderName))
         Next
     End Sub
 
@@ -138,43 +138,51 @@ Public Class PageDownloadFavorite
             ByPlatform(Platform).Add(Parts(1))
         Next
 
-        Dim Projects As New List(Of ResourceProject)
-        For Each Pair In ByPlatform
-            Try
-                Projects.AddRange(ResourceProject.FromProjectIds(Pair.Value, Pair.Key))
-            Catch ex As Exception
-                Logger.Warn(ex, $"[收藏夹] 加载 {Pair.Key} 资源失败")
-            End Try
-        Next
+        '[PCL TB] 联网加载必须在后台线程（TB 禁止在 UI 线程发网络请求）
+        Dim FolderName As String = CurrentFolder
+        RunInThread(
+        Sub()
+            Dim Projects As New List(Of ResourceProject)
+            For Each Pair In ByPlatform
+                Try
+                    Projects.AddRange(ResourceProject.FromProjectIds(Pair.Value, Pair.Key))
+                Catch ex As Exception
+                    Logger.Warn(ex, $"[收藏夹] 加载 {Pair.Key} 资源失败")
+                End Try
+            Next
+            RunInUi(
+            Sub()
+                '用户可能已切换分类，丢弃过期结果
+                If Not String.Equals(FolderName, CurrentFolder, StringComparison.OrdinalIgnoreCase) Then Return
+                If Projects.Count = 0 Then
+                    PanFavorites.Children.Add(New TextBlock With {
+                        .Text = "收藏的资源加载失败，请检查网络后重试。",
+                        .FontSize = 12, .Foreground = New SolidColorBrush(New MyColor("#909090"))})
+                    Return
+                End If
 
-        If Projects.Count = 0 Then
-            PanFavorites.Children.Add(New TextBlock With {
-                .Text = "收藏的资源加载失败，请检查网络后重试。",
-                .FontSize = 12, .Foreground = New SolidColorBrush(New MyColor("#909090"))})
-            Return
-        End If
+                For Each Project In Projects
+                    Dim Key = ModFavorite.MakeKey(Project)
+                    Dim Card = Project.ToResourceItem(True, True)
+                    LoadedKeys.Add(Key)
+                    PanFavorites.Children.Add(Card)
 
-        For Each Project In Projects
-            Dim Key = ModFavorite.MakeKey(Project)
-            Dim Card = Project.ToResourceItem(True, True)
-            LoadedKeys.Add(Key)
-            PanFavorites.Children.Add(Card)
-
-            '在卡片右上角附加分类标签 + 勾选（用 Grid 叠层，不改卡片本身）
-            Dim Chk As New MyCheckBox With {
-                .Text = "",
-                .Height = 24,
-                .HorizontalAlignment = HorizontalAlignment.Right,
-                .VerticalAlignment = VerticalAlignment.Top,
-                .Margin = New Thickness(0, 0, 8, 0),
-                .ToolTip = "勾选后可批量移动分类"
-            }
-            AddHandler Chk.Change, Sub(sender As Object, user As Boolean)
-                                       If Chk.Checked Then SelectedKeys.Add(Key) Else SelectedKeys.Remove(Key)
-                                       LabCount.Text = $"共 {Keys.Count} 项 · 已选 {SelectedKeys.Count} 项"
-                                   End Sub
-            PanFavorites.Children.Add(Chk)
-        Next
+                    Dim Chk As New MyCheckBox With {
+                        .Text = "",
+                        .Height = 24,
+                        .HorizontalAlignment = HorizontalAlignment.Right,
+                        .VerticalAlignment = VerticalAlignment.Top,
+                        .Margin = New Thickness(0, 0, 8, 0),
+                        .ToolTip = "勾选后可批量移动分类"
+                    }
+                    AddHandler Chk.Change, Sub(sender As Object, user As Boolean)
+                                               If Chk.Checked Then SelectedKeys.Add(Key) Else SelectedKeys.Remove(Key)
+                                               LabCount.Text = $"共 {Keys.Count} 项 · 已选 {SelectedKeys.Count} 项"
+                                           End Sub
+                    PanFavorites.Children.Add(Chk)
+                Next
+            End Sub)
+        End Sub)
     End Sub
 
     Private Sub CheckAll_Change(sender As Object, user As Boolean) Handles CheckAll.Change
@@ -185,8 +193,8 @@ Public Class PageDownloadFavorite
             Next
         End If
         '同步所有单项勾选框（PanFavorites 交替存放 Card / CheckBox）
-        For Each Child In PanFavorites.Children
-            Dim Chk = TryCast(Child, MyCheckBox)
+        For Each ChildItem In PanFavorites.Children
+            Dim Chk = TryCast(ChildItem, MyCheckBox)
             If Chk IsNot Nothing Then Chk.Checked = CheckAll.Checked
         Next
         LabCount.Text = $"共 {ModFavorite.GetByFolder(CurrentFolder).Count} 项 · 已选 {SelectedKeys.Count} 项"

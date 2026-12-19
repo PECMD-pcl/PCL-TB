@@ -602,11 +602,21 @@ Public Class PageDownloadInstall
         If Forge.Inherit <> OptiFine.Inherit Then Return False '不是同一个大版本
         If OptiFine.RequiredForgeVersion Is Nothing Then Return False '不兼容 Forge
         If String.IsNullOrWhiteSpace(OptiFine.RequiredForgeVersion) Then Return True '#4183
-        If OptiFine.RequiredForgeVersion.Contains(".") Then 'XX.X.XXX
-            Return McUtils.CompareVersion(Forge.Version.ToString, OptiFine.RequiredForgeVersion) = 0
-        Else 'XXXX
-            Return Forge.Version.Revision = OptiFine.RequiredForgeVersion
+        Dim Required As String = OptiFine.RequiredForgeVersion.Trim
+        If Required.Contains(".") Then 'XX.X.XXX
+            Return McUtils.CompareVersion(Forge.Version.ToString, Required) = 0
         End If
+        '【PCL TB】OptiFine 官方源现在会返回 "Neo119" 这类带 Neo 前缀的构建号，
+        '表示兼容 NeoForge。旧代码直接把字符串和 Integer 比较，VB 隐式转换会抛
+        'InvalidCastException（从字符串 "Neo119" 到 Double 的转换无效），导致
+        'Forge 版本列表可视化崩溃。这里显式区分 NeoForge / Forge，并用 TryParse 兜底。
+        Dim IsNeoRequired As Boolean = Required.StartsWith("Neo", StringComparison.OrdinalIgnoreCase)
+        Dim BuildText As String = If(IsNeoRequired, Required.Substring(3), Required)
+        Dim Build As Integer = 0
+        If Not Integer.TryParse(BuildText, Build) Then Return False '未知格式，安全跳过而不是崩溃
+        'NeoForge 的 OptiFine 只能配 NeoForge；普通 Forge 的只能配 Forge
+        If Forge.IsNeoForge <> IsNeoRequired Then Return False
+        Return Forge.Version.Revision = Build
     End Function
 
     '限制展开

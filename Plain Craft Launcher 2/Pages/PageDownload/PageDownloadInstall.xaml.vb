@@ -1,4 +1,4 @@
-Public Class PageDownloadInstall
+﻿Public Class PageDownloadInstall
 
     Public Sub ControlInit()
         DisabledPageAnimControls.Add(BtnStart)
@@ -598,7 +598,7 @@ Public Class PageDownloadInstall
     End Function
 
     '检查某个 OptiFine 是否与某个 Forge 兼容
-    Public Shared Function IsOptiFineSuitForForge(OptiFine As DlOptiFineListEntry, Forge As DlForgeVersionEntry) As Boolean
+    Public Shared Function IsOptiFineSuitForForge(OptiFine As DlOptiFineListEntry, Forge As DlForgelikeEntry) As Boolean
         If Forge.Inherit <> OptiFine.Inherit Then Return False '不是同一个大版本
         If OptiFine.RequiredForgeVersion Is Nothing Then Return False '不兼容 Forge
         If String.IsNullOrWhiteSpace(OptiFine.RequiredForgeVersion) Then Return True '#4183
@@ -616,7 +616,9 @@ Public Class PageDownloadInstall
         If Not Integer.TryParse(BuildText, Build) Then Return False '未知格式，安全跳过而不是崩溃
         'NeoForge 的 OptiFine 只能配 NeoForge；普通 Forge 的只能配 Forge
         If Forge.IsNeoForge <> IsNeoRequired Then Return False
-        Return Forge.Version.Revision = Build
+        'NeoForge 26.x 构建号在 Revision（26.3.0.119→119）；Legacy 1.20.1 在 Build（19.47.1.99→99）
+        Dim ActualBuild As Integer = If(Forge.IsNeoForge AndAlso Forge.Version.Major < 20, Forge.Version.Build, Forge.Version.Revision)
+        Return ActualBuild = Build
     End Function
 
     '限制展开
@@ -659,6 +661,7 @@ Public Class PageDownloadInstall
     Private Sub OptiFine_Selected(sender As MyListItem, e As EventArgs)
         SelectedOptiFine = sender.Tag
         If SelectedForge IsNot Nothing AndAlso Not IsOptiFineSuitForForge(SelectedOptiFine, SelectedForge) Then SelectedForge = Nothing
+        If SelectedNeoForge IsNot Nothing AndAlso Not IsOptiFineSuitForForge(SelectedOptiFine, SelectedNeoForge) Then SelectedNeoForge = Nothing
         OptiFabric_Loaded()
         Forge_Loaded()
         NeoForge_Loaded()
@@ -813,13 +816,24 @@ Public Class PageDownloadInstall
     ''' 获取 NeoForge 的加载异常信息。若正常则返回 Nothing。
     ''' </summary>
     Public Function LoadNeoForgeGetError() As String
-        If SelectedOptiFine IsNot Nothing Then Return "与 OptiFine 不兼容"
         If SelectedForge IsNot Nothing Then Return "与 Forge 不兼容"
         If SelectedFabric IsNot Nothing Then Return "与 Fabric 不兼容"
         '检查 Loader
         If GetLoaderError(LoadNeoForge) IsNot Nothing Then Return GetLoaderError(LoadNeoForge)
-        '检查版本
-        Return If(DlNeoForgeListLoader.Output.Value.Any(Function(v) v.Inherit = VanillaName), Nothing, "无")
+        '【PCL TB】OptiFine 兼容检查：不再一刀切拒绝，逐个版本判断是否有兼容项（如 OptiFine Neo119 配 NeoForge 26.3.0.119）
+        Dim HasAny As Boolean = False
+        Dim HasRequiredVersion As Boolean = False
+        For Each Version As DlNeoForgeListEntry In DlNeoForgeListLoader.Output.Value
+            If Version.Inherit <> VanillaName Then Continue For
+            HasAny = True
+            If SelectedOptiFine Is Nothing Then Return Nothing '未选择 OptiFine，任意版本可用
+            If IsOptiFineSuitForForge(SelectedOptiFine, Version) Then Return Nothing '该 NeoForge 版本可用
+            If SelectedOptiFine.RequiredForgeVersion IsNot Nothing Then HasRequiredVersion = True
+        Next
+        If Not HasAny Then Return "无"
+        If SelectedOptiFine Is Nothing Then Return "无"
+        If HasRequiredVersion Then Return "仅兼容特定版本的 NeoForge"
+        Return "与 OptiFine 不兼容"
     End Function
 
     '限制展开
@@ -835,6 +849,8 @@ Public Class PageDownloadInstall
             '获取版本列表
             If DlNeoForgeListLoader.State <> LoadState.Finished Then Return
             Dim Versions = DlNeoForgeListLoader.Output.Value.Where(Function(v) v.Inherit = VanillaName).ToList
+            '【PCL TB】过滤与已选 OptiFine 不兼容的 NeoForge 版本
+            If SelectedOptiFine IsNot Nothing Then Versions = Versions.Where(Function(v) IsOptiFineSuitForForge(SelectedOptiFine, v)).ToList
             If Not Versions.Any() Then Return
             '可视化
             PanNeoForge.Children.Clear()
@@ -851,6 +867,7 @@ Public Class PageDownloadInstall
     Private Sub NeoForge_Selected(sender As MyListItem, e As EventArgs)
         SelectedNeoForge = sender.Tag
         CardNeoForge.IsSwapped = True
+        If SelectedOptiFine IsNot Nothing AndAlso Not IsOptiFineSuitForForge(SelectedOptiFine, SelectedNeoForge) Then SelectedOptiFine = Nothing
         OptiFine_Loaded()
         ReloadSelected()
     End Sub

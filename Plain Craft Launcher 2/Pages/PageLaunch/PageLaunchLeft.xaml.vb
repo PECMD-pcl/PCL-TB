@@ -209,6 +209,9 @@ Public Class PageLaunchLeft
     ''' </summary>
     Private PageCurrent As PageType = PageType.None
 
+    '【PCL TB】档案模式强制标志：绕过实例级登录设置覆盖，确保点"用户档案"按钮能进入
+    Public Shared ForceProfileMode As Boolean = False
+
     Private Function PageGet(Type As PageType)
         Select Case Type
             Case PageType.Legacy
@@ -298,7 +301,10 @@ Public Class PageLaunchLeft
         '获取页面的可用种类并回写缓存
         Dim Type As PageType
         Dim LoginPageType As Integer
-        If McInstanceSelected IsNot Nothing Then
+        If ForceProfileMode Then
+            '【PCL TB】档案模式优先，避免被实例级 VersionServerLogin 覆盖导致点不开
+            LoginPageType = 5
+        ElseIf McInstanceSelected IsNot Nothing Then
             LoginPageType = Settings.Get(Of Integer)("VersionServerLogin", Instance:=McInstanceSelected)
             '缓存当前版本的页面种类，下一次打开 McInstanceSelected 为空时才能加载出正确的页面
             Settings.Set("LoginPageType", LoginPageType)
@@ -386,7 +392,13 @@ UnknownType:
 
     '【PCL TB】用户档案：切换档案模式
     Private Sub BtnProfile_Click(sender As Object, e As EventArgs)
-        Settings.Set("LoginPageType", 5)
+        '【PCL TB】切换档案模式：进入档案列表，再点一次退出回到普通登录
+        ForceProfileMode = Not ForceProfileMode
+        If ForceProfileMode Then
+            Settings.Set("LoginPageType", 5)
+        Else
+            Settings.Set("LoginPageType", 0)
+        End If
         RefreshPage(False, True)
     End Sub
 

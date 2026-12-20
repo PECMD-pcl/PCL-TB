@@ -15,13 +15,13 @@ Public Class PageLoginProfile
         Try
             ModProfile.ProfileLoad()
             PanProfiles.Children.Clear()
-            If ModProfile.Profiles.Count = 0 Then
+            If ModProfile.ProfileItems.Count = 0 Then
                 HintProfile.Text = "暂无档案。点击下方按钮新建：正版验证 / 第三方验证 / 离线验证。"
                 Return
             End If
             HintProfile.Text = "选择档案登录。点击档案切换，右键可删除。"
             Dim Cur = ModProfile.ProfileCurrent()
-            For Each P In ModProfile.Profiles
+            For Each P In ModProfile.ProfileItems
                 Dim Item As New MyListItem With {
                     .Title = P.Name,
                     .Info = ModProfile.ProfileInfo(P) & If(Cur IsNot Nothing AndAlso Cur.Uuid = P.Uuid, " · 当前", ""),

@@ -14,11 +14,36 @@
             <RowDefinition Height="20" />
         </Grid.RowDefinitions>
         <!-- 提示 -->
-        <local:MyHint x:Name="HintProfile" Margin="20,10,20,0" Theme="Blue" Text="选择档案登录。点击档案切换，右键可删除。" CanClose="True" Grid.Row="0" />
-        <!-- 档案列表 -->
-        <local:MyScrollViewer Grid.Row="1" Margin="20,10,20,0" VerticalScrollBarVisibility="Auto">
+        <local:MyHint x:Name="HintProfile" Margin="20,10,20,0" Theme="Blue" Text="选择档案登录。" CanClose="True" Grid.Row="0" />
+
+        <!-- 当前档案卡片（单档案模式，CE 风格） -->
+        <StackPanel Grid.Row="1" Margin="20,20,20,0" x:Name="PanCurrent" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border x:Name="BorderHead" Width="72" Height="72" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource ColorBrush5}" HorizontalAlignment="Center">
+                <Border.Background>
+                    <ImageBrush x:Name="HeadBrush" Stretch="UniformToFill" />
+                </Border.Background>
+            </Border>
+            <TextBlock x:Name="LabCurName" Text="" FontSize="17" HorizontalAlignment="Center" Margin="0,14,0,0" Foreground="{DynamicResource ColorBrush1}" />
+            <TextBlock x:Name="LabCurInfo" Text="" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="{DynamicResource ColorBrushGray3}" />
+            <!-- 三个操作按钮：皮肤 / 编辑 / 切换档案 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                <local:MyIconButton Height="26" Width="30" Margin="0,0,8,0" x:Name="BtnSkin"
+                                    ToolTip="皮肤" ToolTipService.Placement="Center"
+                                    LogoScale="0.9" Logo="M512 320c-123.7 0-224 100.3-224 224s100.3 224 224 224 224-100.3 224-224-100.3-224-224-224z m0 384c-88.2 0-160-71.8-160-160s71.8-160 160-160 160 71.8 160 160-71.8 160-160 160z M448 288c0-35.3 28.7-64 64-64s64 28.7 64 64v32h-128v-32z m-96 96h320c35.3 0 64 28.7 64 64v288c0 35.3-28.7 64-64 64H352c-35.3 0-64-28.7-64-64V448c0-35.3 28.7-64 64-64z" />
+                <local:MyIconButton Height="26" Width="30" Margin="0,0,8,0" x:Name="BtnEdit"
+                                    ToolTip="编辑档案" ToolTipService.Placement="Center"
+                                    LogoScale="0.9" Logo="M732.64 64.32C688.576 21.216 613.696 21.216 569.6 64.32L120.128 499.52c-17.6 12.896-26.432 30.144-30.848 51.68L32 870.048c0 25.856 8.8 56 26.432 73.248 17.632 17.216 17.632 48.704 88.64 48.704h13.248l326.08-56c22.016-4.32 39.68-12.928 52.864-30.176l449.472-435.2c22.048-21.536 35.264-47.36 35.264-77.536 0-30.176-13.216-56-35.264-77.568l-256.096-251.2zM139.712 903.776l56-326.912 311.04-295.136 267.104 269.44-310.976 295.168-323.168 57.44z" />
+                <local:MyIconButton Height="26" Width="30" x:Name="BtnSwitch"
+                                    ToolTip="切换档案" ToolTipService.Placement="Center"
+                                    LogoScale="0.95" Logo="M512 128c-212.1 0-384 171.9-384 384s171.9 384 384 384 384-171.9 384-384-171.9-384-384-384z m0 704c-176.5 0-320-143.5-320-320s143.5-320 320-320 320 143.5 320 320-143.5 320-320 320z M256 512h384M512 384l128 128-128 128" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- 档案列表（点"切换档案"显示） -->
+        <local:MyScrollViewer Grid.Row="1" Margin="20,10,20,0" VerticalScrollBarVisibility="Auto" x:Name="PanList" Visibility="Collapsed">
             <StackPanel x:Name="PanProfiles" />
         </local:MyScrollViewer>
+
         <!-- 新建档案按钮 -->
         <local:MyCard Grid.Row="2" HorizontalAlignment="Center" Margin="0,10,4,0" CornerRadius="5">
             <StackPanel Orientation="Horizontal" Margin="10,3,0,3">

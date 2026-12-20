@@ -1,3 +1,4 @@
+Imports System.Windows.Media.Imaging
 Imports System.Windows.Controls
 
 '【PCL TB】用户档案页（参照 PCL CE）
@@ -15,10 +16,15 @@ Public Class PageLoginProfile
         Try
             ModProfile.ProfileLoad()
             PanProfiles.Children.Clear()
+            ''' CE 风格：默认显示当前档案卡片，列表隐藏
+            PanCurrent.Visibility = Visibility.Visible
+            PanList.Visibility = Visibility.Collapsed
             If ModProfile.ProfileItems.Count = 0 Then
                 HintProfile.Text = "暂无档案。点击下方按钮新建：正版验证 / 第三方验证 / 离线验证。"
+                PanCurrent.Visibility = Visibility.Collapsed
                 Return
             End If
+            RefreshCurrentCard()
             HintProfile.Text = "选择档案登录。点击档案切换，右键可删除。"
             Dim Cur = ModProfile.ProfileCurrent()
             For Each P In ModProfile.ProfileItems
@@ -39,7 +45,58 @@ Public Class PageLoginProfile
         End Try
     End Sub
 
-    ''' <summary>档案图标：优先用皮肤缓存头颅，否则用默认图标</summary>
+    ''' <summary>刷新当前档案卡片（单档案视图）</summary>
+    Private Sub RefreshCurrentCard()
+        Dim Cur = ModProfile.ProfileCurrent()
+        If Cur Is Nothing Then Cur = ModProfile.ProfileItems.FirstOrDefault()
+        If Cur Is Nothing Then PanCurrent.Visibility = Visibility.Collapsed : Return
+        LabCurName.Text = Cur.Name
+        LabCurInfo.Text = ModProfile.ProfileInfo(Cur)
+        Try
+            Dim HeadPath = PathImage & "Cache\Skin\Head\" & Cur.Name & ".png"
+            If IO.File.Exists(HeadPath) AndAlso New IO.FileInfo(HeadPath).Length > 0 Then
+                Dim Bmp As New BitmapImage()
+                Bmp.BeginInit()
+                Bmp.UriSource = New Uri(HeadPath, UriKind.Absolute)
+                Bmp.CacheOption = BitmapCacheOption.OnLoad
+                Bmp.EndInit()
+                Bmp.Freeze()
+                HeadBrush.ImageSource = Bmp
+            Else
+                HeadBrush.ImageSource = Nothing
+            End If
+        Catch ex As Exception
+            HeadBrush.ImageSource = Nothing
+        End Try
+    End Sub
+
+    ''' <summary>皮肤按钮：跳到皮肤管理（复用现有皮肤页）</summary>
+    Private Sub BtnSkin_Click(sender As Object, e As EventArgs) Handles BtnSkin.Click
+        Dim Cur = ModProfile.ProfileCurrent()
+        If Cur Is Nothing Then Hint("请先选择档案", HintType.Blue) : Return
+        Hint("皮肤设置：请在启动页选择对应登录方式后更换皮肤。", HintType.Blue)
+    End Sub
+
+    ''' <summary>编辑按钮：改档案名</summary>
+    Private Sub BtnEdit_Click(sender As Object, e As EventArgs) Handles BtnEdit.Click
+        Dim Cur = ModProfile.ProfileCurrent()
+        If Cur Is Nothing Then Hint("请先选择档案", HintType.Blue) : Return
+        Dim NewName = MyMsgBoxInput("编辑档案", "输入新的档案名称：", Cur.Name)
+        If String.IsNullOrWhiteSpace(NewName) Then Return
+        Cur.Name = NewName.Trim
+        ModProfile.ProfileUpsert(Cur)
+        RefreshList()
+        Hint("档案已重命名为：" & Cur.Name, HintType.Green)
+    End Sub
+
+    ''' <summary>切换按钮：显示档案列表</summary>
+    Private Sub BtnSwitch_Click(sender As Object, e As EventArgs) Handles BtnSwitch.Click
+        PanCurrent.Visibility = Visibility.Collapsed
+        PanList.Visibility = Visibility.Visible
+        HintProfile.Text = "选择档案切换。点档案右侧的删除按钮可移除。"
+    End Sub
+
+''' <summary>档案图标：优先用皮肤缓存头颅，否则用默认图标</summary>
     Private Function ProfileLogo(P As ModProfile.ProfileEntry) As String
         Try
             Dim HeadPath = PathImage & "Cache\Skin\Head\" & P.Name & ".png"

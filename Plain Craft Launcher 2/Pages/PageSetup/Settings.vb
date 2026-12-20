@@ -1,4 +1,4 @@
-Imports System.Security.Cryptography
+﻿Imports System.Security.Cryptography
 
 Public Class Settings
 
@@ -94,6 +94,8 @@ Public Class Settings
         New Setting("LoginAuthPass", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("LoginType", McLoginType.Legacy, Source:=Sources.Registry),
         New Setting("LoginPageType", 0),
+        New Setting("ProfileList", "[]", Source:=Sources.Registry, Encrypted:=True), '【PCL TB】用户档案列表 JSON
+        New Setting("ProfileCurrent", ""),  '【PCL TB】当前档案 UUID
         New Setting("LaunchSkinID", "", Source:=Sources.Registry, OnChanged:=Sub() PageLaunchLeft.SkinLegacy.Start()),
         New Setting("LaunchSkinType", 0, Source:=Sources.Registry, OnChanged:=AddressOf PageSetupLaunch.UpdateSkinType),
         New Setting("LaunchSkinSlim", False, Source:=Sources.Registry),

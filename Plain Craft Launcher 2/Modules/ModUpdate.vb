@@ -86,6 +86,33 @@ Public Module ModUpdate
         End Using
     End Function
 
+    ' 清理单行 Markdown 标记（标题/列表/加粗/引用），保留纯文本。
+    Private Function CleanMarkdownLine(Line As String) As String
+        If Line Is Nothing Then Return ""
+        Dim T As String = Line.Trim
+        '标题：## / ### / #### 等（长的先判断）
+        If T.StartsWith("####") Then
+            T = T.Substring(4).TrimStart
+        ElseIf T.StartsWith("###") Then
+            T = T.Substring(3).TrimStart
+        ElseIf T.StartsWith("##") Then
+            T = T.Substring(2).TrimStart
+        ElseIf T.StartsWith("# ") Then
+            T = T.Substring(2).TrimStart
+        End If
+        '引用
+        If T.StartsWith("> ") Then T = T.Substring(2).TrimStart
+        '列表符号：- / * / + 或数字列表
+        If T.StartsWith("- ") OrElse T.StartsWith("* ") OrElse T.StartsWith("+ ") Then
+            T = "· " & T.Substring(2).TrimStart
+        ElseIf T.Length > 2 AndAlso Char.IsDigit(T(0)) AndAlso T(1) = "."c AndAlso T(2) = " "c Then
+            T = T.Substring(2)
+        End If
+        '加粗/斜体标记
+        T = T.Replace("**", "").Replace("__", "").Replace("`", "")
+        Return T.TrimEnd
+    End Function
+
     Private Function FetchLatestRelease() As UpdateRelease
         '【PCL TB】根据更新通道选择 API：正式版用 latest（跳过 prerelease），PRE 版用 releases 列表（含测试版）
         Dim UsePre As Boolean = Settings.Get(Of Integer)("TbUpdateChannel") = 1
@@ -116,7 +143,9 @@ Public Module ModUpdate
             Dim Rel As New UpdateRelease With {.VersionName = Tag}
             Dim Body As String = If(Json("body")?.ToString, "")
             If Body.Length > 500 Then Body = Body.Substring(0, 500) & "……"
+            '【PCL TB】轻量清理 Markdown，避免弹窗直接显示 ## / ### / - / ** 等源码符号
             Rel.Changelog = String.Join(vbCrLf, Body.Replace(vbCrLf, vbLf).Split(ControlChars.Lf).
+                Select(Function(l) CleanMarkdownLine(l)).
                 Where(Function(l) Not String.IsNullOrWhiteSpace(l)).Take(8))
 
             Dim Assets = TryCast(Json("assets"), JArray)

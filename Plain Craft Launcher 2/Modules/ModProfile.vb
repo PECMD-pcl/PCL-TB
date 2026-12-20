@@ -39,7 +39,7 @@ Module ModProfile
     End Class
 
     Private _List As New List(Of ProfileEntry)
-    Public ReadOnly Property Profiles As List(Of ProfileEntry)
+    Public ReadOnly Property ProfileItems As List(Of ProfileEntry)
         Get
             Return _List
         End Get

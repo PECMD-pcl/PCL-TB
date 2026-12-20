@@ -1,4 +1,4 @@
-Imports System.Windows.Threading
+﻿Imports System.Windows.Threading
 
 Public Class PageLaunchLeft
 
@@ -18,6 +18,7 @@ Public Class PageLaunchLeft
         '开始按钮
         AddHandler McInstanceListLoader.LoadingStateChanged, AddressOf RefreshButtonsUI
         AddHandler McFolderListLoader.LoadingStateChanged, AddressOf RefreshButtonsUI
+        AddHandler BtnProfile.Click, AddressOf BtnProfile_Click
         RefreshButtonsUI()
 
         '加载版本
@@ -201,6 +202,7 @@ Public Class PageLaunchLeft
         AuthSkin
         Ms
         MsSkin
+        Profile
     End Enum
     ''' <summary>
     ''' 当前页面的种类。
@@ -230,6 +232,9 @@ Public Class PageLaunchLeft
             Case PageType.MsSkin
                 If IsNothing(FrmLoginMsSkin) Then FrmLoginMsSkin = New PageLoginMsSkin
                 Return FrmLoginMsSkin
+            Case PageType.Profile
+                If IsNothing(FrmLoginProfile) Then FrmLoginProfile = New PageLoginProfile
+                Return FrmLoginProfile
             Case Else
                 Throw New ArgumentOutOfRangeException("Type", "即将切换的登录分页编号越界")
         End Select
@@ -301,6 +306,10 @@ Public Class PageLaunchLeft
             LoginPageType = Settings.Get(Of Integer)("LoginPageType")
         End If
         Select Case LoginPageType
+            Case 5 '【PCL TB】用户档案模式
+                Type = PageType.Profile
+                PanType.Visibility = Visibility.Collapsed
+                PanTypeOne.Visibility = Visibility.Collapsed
             Case 0 '正版或离线
 UnknownType:
                 If RadioLoginType5.Checked Then
@@ -373,6 +382,25 @@ UnknownType:
     End Sub
     Private Sub RadioLoginType_Change(sender As Object, raiseByMouse As Boolean) Handles RadioLoginType0.Check, RadioLoginType5.Check
         If raiseByMouse Then RefreshPage(True, True)
+    End Sub
+
+    '【PCL TB】用户档案：切换档案模式
+    Private Sub BtnProfile_Click(sender As Object, e As EventArgs)
+        Settings.Set("LoginPageType", 5)
+        RefreshPage(False, True)
+    End Sub
+
+    '【PCL TB】登录成功后捕获为新档案（在 RefreshPage 末尾调用）
+    Private Sub CaptureProfileIfCreating()
+        If Not PageLoginProfile.IsCreating Then Return
+        PageLoginProfile.IsCreating = False
+        Try
+            Dim P = ModProfile.ProfileCapture()
+            Hint("已保存档案：" & P.Name, HintType.Green)
+            If FrmLoginProfile IsNot Nothing Then FrmLoginProfile.RefreshList()
+        Catch ex As Exception
+            Logger.Error(ex, "[Profile] 保存档案失败")
+        End Try
     End Sub
 
 #End Region

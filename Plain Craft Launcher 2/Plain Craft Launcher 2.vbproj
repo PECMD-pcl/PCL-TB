@@ -316,6 +316,9 @@
     <Compile Include="Pages\PageLaunch\PageLoginAuthSkin.xaml.vb">
       <DependentUpon>PageLoginAuthSkin.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageLaunch\PageLoginProfile.xaml.vb">
+      <DependentUpon>PageLoginProfile.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\PageLaunch\PageLoginMs.xaml.vb">
       <DependentUpon>PageLoginMs.xaml</DependentUpon>
     </Compile>
@@ -623,6 +626,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Pages\PageLaunch\PageLoginProfile.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Pages\PageLaunch\PageLoginMs.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -835,6 +842,7 @@
   <ItemGroup>
     <Compile Include="Modules\Base\ModAnimation.vb" />
     <Compile Include="Modules\Base\MyBitmap.vb" />
+    <Compile Include="Modules\ModProfile.vb" />
     <Compile Include="Modules\ModMain.vb" />
     <Compile Include="Modules\ModMedia.vb" />
     <Compile Include="Modules\ModOfficialSaveSync.vb" />

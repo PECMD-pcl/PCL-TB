@@ -7,7 +7,7 @@ Public Class PageLoginProfile
     ''' <summary>正在新建档案（登录成功后由 RefreshPage 捕获）</summary>
     Public Shared IsCreating As Boolean = False
 
-    Public Sub Reload()
+    Public Sub Reload(KeepInput As Boolean)
         RefreshList()
     End Sub
 
@@ -16,7 +16,7 @@ Public Class PageLoginProfile
         Try
             ModProfile.ProfileLoad()
             PanProfiles.Children.Clear()
-            ''' CE 风格：默认显示当前档案卡片，列表隐藏
+            ' CE 风格：默认显示当前档案卡片，列表隐藏
             PanCurrent.Visibility = Visibility.Visible
             PanList.Visibility = Visibility.Collapsed
             If ModProfile.ProfileItems.Count = 0 Then

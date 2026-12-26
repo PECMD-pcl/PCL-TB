@@ -522,7 +522,6 @@ EndHint:
     Public FrmLoginAuthSkin As PageLoginAuthSkin
     Public FrmLoginMs As PageLoginMs
     Public FrmLoginMsSkin As PageLoginMsSkin
-    Public FrmLoginProfile As PageLoginProfile
 
     '版本设置页面声明
     Public FrmInstanceLeft As PageInstanceLeft

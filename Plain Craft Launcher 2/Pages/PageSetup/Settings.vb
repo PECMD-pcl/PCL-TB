@@ -94,8 +94,6 @@ Public Class Settings
         New Setting("LoginAuthPass", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("LoginType", McLoginType.Legacy, Source:=Sources.Registry),
         New Setting("LoginPageType", 0),
-        New Setting("ProfileList", "[]", Source:=Sources.Registry, Encrypted:=True), '【PCL TB】用户档案列表 JSON
-        New Setting("ProfileCurrent", ""),  '【PCL TB】当前档案 UUID
         New Setting("LaunchSkinID", "", Source:=Sources.Registry, OnChanged:=Sub() PageLaunchLeft.SkinLegacy.Start()),
         New Setting("LaunchSkinType", 0, Source:=Sources.Registry, OnChanged:=AddressOf PageSetupLaunch.UpdateSkinType),
         New Setting("LaunchSkinSlim", False, Source:=Sources.Registry),
@@ -133,8 +131,6 @@ Public Class Settings
         New Setting("LinkEnableIPv6", True),
         New Setting("LinkEnableCliOutput", False),
         New Setting("LinkEasyTierVersion", -1, Source:=Sources.Registry),
-        New Setting("LinkPageMode", 0), '【PCL TB】0=原版房间, 1=好友列表
-        New Setting("LinkFriends", ""), '【PCL TB】好友列表 JSON
         New Setting("ToolHelpChinese", True, Source:=Sources.Registry),
         New Setting("ToolDownloadThread", 63, Source:=Sources.Registry),
         New Setting("ToolDownloadSpeed", 42, Source:=Sources.Registry, OnChanged:=AddressOf UpdateNetTaskSpeedLimitHigh),

@@ -3,7 +3,7 @@
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" FontSize="15" FontWeight="Bold"
                    Text="打通 PCL2 / PCL CE / HMCL 三方联机房间" />
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
-                   Text="PCL TB 是基于 Plain Craft Launcher 的第三方联机增强改版（非官方分支）。当前最新版本 2.99.0.1-TB3。" />
+                   Text="PCL TB 是基于 Plain Craft Launcher 的第三方联机增强改版（非官方分支）。当前最新版本 2.99.2.0-TB3。" />
         <local:MyHint Theme="Blue" Margin="0,8,0,2"
                     Text="重要：早期发布的 TB1 版本不包含更新功能，点“检查更新”不会有任何反应。请到下方 GitHub 页面手动下载最新版。" />
         <local:MyButton Margin="0,10,0,4" Height="35" HorizontalAlignment="Left" Padding="20,0,20,0"
@@ -12,7 +12,7 @@
     </StackPanel>
 </local:MyCard>
 
-<local:MyCard Title="2.99.0.1-TB3 更新内容" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
+<local:MyCard Title="2.99.2.0-TB3 更新内容" Margin="0,0,0,15" CanSwap="True" IsSwapped="True">
     <StackPanel Margin="25,40,23,15">
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
                    Text="新增 · 默认主页显示 PCL TB 官方公告，可随时查看最新版本与手动下载入口。" />

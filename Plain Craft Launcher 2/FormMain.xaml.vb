@@ -11,6 +11,10 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 425 Then 'PCL TB 2.99.2.0-TB4
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "跟进上游 2.99.2.0 主线：地图下载、社区资源简介中文翻译、CurseForge 下载修复"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "修复：OptiFine 与 NeoForge 版本兼容判断（官方支持）"))
+            End If
             If LastVersion < 423 Then 'PCL TB 2.99.2.0-TB3
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "跟进上游 2.99.2.0 主线：新增地图下载、社区资源简介中文翻译、CurseForge 下载修复"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "修复：OptiFine 与 NeoForge 版本兼容判断（官方支持）"))
@@ -136,6 +140,9 @@ Public Class FormMain
             '3：BUG+ IMP* FEAT-
             '2：BUG* IMP-
             '1：BUG-
+            If LastVersion < 426 Then 'Snapshot 2.99.2.0-TB4
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "TB4 正式版构建"))
+            End If
             If LastVersion < 424 Then 'Snapshot 2.99.2.0-TB3
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "主线版本跟进至 2.99.2.0"))
             End If

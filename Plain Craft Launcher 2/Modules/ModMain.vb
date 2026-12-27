@@ -1,4 +1,4 @@
-﻿Imports System.Collections.ObjectModel
+Imports System.Collections.ObjectModel
 Imports System.Windows.Interop
 Imports System.Windows.Threading
 Imports System.Windows.Shapes
@@ -491,7 +491,7 @@ EndHint:
     Public FrmDownloadPack As PageDownloadPack
     Public FrmDownloadDataPack As PageDownloadDataPack
     Public FrmDownloadShader As PageDownloadShader
-    Public FrmDownloadWorld As PageDownloadWorld
+    Public FrmDownloadMap As PageDownloadMap
     Public FrmDownloadFavorite As PageDownloadFavorite
     Public FrmDownloadResourcePack As PageDownloadResourcePack
 

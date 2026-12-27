@@ -1,4 +1,4 @@
-﻿Public Class PageDownloadInstall
+Public Class PageDownloadInstall
 
     Public Sub ControlInit()
         DisabledPageAnimControls.Add(BtnStart)
@@ -15,7 +15,7 @@
     Public Overridable Sub LoaderInit() Handles Me.Initialized
         ControlInit()
         If RestrictMcDownload Then
-            PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, New LoaderTask(Of String, DlClientListResult)("关闭下载", Sub() Throw New Exception("为遵守相关法律法规，PCL 不再提供 MC 下载功能，非常抱歉 qwq……")), AddressOf LoadMinecraft_OnFinish)
+            PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, New LoaderTask(Of String, DlClientListResult)("关闭下载", Sub() Throw New Exception("PCL 不再提供 MC 下载功能，非常抱歉 qwq……")), AddressOf LoadMinecraft_OnFinish)
         Else
             PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, DlClientListLoader, AddressOf LoadMinecraft_OnFinish)
         End If
@@ -172,6 +172,11 @@
     Public SelectedLiteLoader As DlLiteLoaderListEntry = Nothing
     Public SelectedForge As DlForgeVersionEntry = Nothing
     Public SelectedNeoForge As DlNeoForgeListEntry = Nothing
+    Public ReadOnly Property SelectedForgelike As DlForgelikeEntry
+        Get
+            Return If(DirectCast(SelectedForge, DlForgelikeEntry), SelectedNeoForge)
+        End Get
+    End Property
     Public SelectedFabric As String = Nothing
     Public SelectedFabricApi As ResourceVersion = Nothing
     Public SelectedOptiFabric As ResourceVersion = Nothing
@@ -348,7 +353,7 @@
             HintOptiFabricOld.Visibility = Visibility.Collapsed
         End If
         If VanillaDrop >= 160 AndAlso SelectedOptiFine IsNot Nothing AndAlso
-           (SelectedForge IsNot Nothing OrElse SelectedFabric IsNot Nothing) Then
+           (SelectedForgelike IsNot Nothing OrElse SelectedFabric IsNot Nothing) Then
             HintModOptiFine.Visibility = Visibility.Visible
         Else
             HintModOptiFine.Visibility = Visibility.Collapsed
@@ -565,7 +570,6 @@
     ''' 获取 OptiFine 的加载异常信息。若正常则返回 Nothing。
     ''' </summary>
     Public Function LoadOptiFineGetError() As String
-        If SelectedNeoForge IsNot Nothing Then Return "与 NeoForge 不兼容"
         '检查 Forge 1.13 - 1.14.3：全部不兼容
         If SelectedForge IsNot Nothing AndAlso
             McUtils.CompareVersionGE(VanillaName, "1.13") AndAlso McUtils.CompareVersionGE("1.14.3", VanillaName) Then
@@ -578,47 +582,38 @@
         End If
         '检查 Loader
         If GetLoaderError(LoadOptiFine) IsNot Nothing Then Return GetLoaderError(LoadOptiFine)
-        '检查 Forge 版本
+        '检查 Forge 或 NeoForge 版本
+        Dim ForgeLike = SelectedForgelike
         Dim HasAny As Boolean = False
         Dim HasRequiredVersion As Boolean = False
         For Each OptiFineVersion As DlOptiFineListEntry In DlOptiFineListLoader.Output.Value
-            If Not OptiFineVersion.DisplayName.StartsWithF(VanillaName & " ") Then Continue For '不是同一个大版本
+            If OptiFineVersion.Inherit <> VanillaName Then Continue For '不是同一个大版本
             HasAny = True
-            If SelectedForge Is Nothing Then Return Nothing '未选择 Forge
-            If IsOptiFineSuitForForge(OptiFineVersion, SelectedForge) Then Return Nothing '该版本可用
-            If OptiFineVersion.RequiredForgeVersion IsNot Nothing Then HasRequiredVersion = True
+            If ForgeLike Is Nothing Then Return Nothing '未选择 Forge 或 NeoForge
+            If IsOptiFineSuitForForge(OptiFineVersion, ForgeLike) Then Return Nothing '该版本可用
+            Dim Required = If(ForgeLike.IsNeoForge, OptiFineVersion.RequiredNeoForgeVersion, OptiFineVersion.RequiredForgeVersion)
+            If Required IsNot Nothing Then HasRequiredVersion = True
         Next
         If Not HasAny Then
             Return "无"
         ElseIf HasRequiredVersion Then
-            Return "仅兼容特定版本的 Forge"
+            Return "仅兼容特定版本的 " & ForgeLike.LoaderName
         Else
-            Return "与 Forge 不兼容"
+            Return $"与 {ForgeLike.LoaderName} 不兼容"
         End If
     End Function
 
-    '检查某个 OptiFine 是否与某个 Forge 兼容
+    '检查某个 OptiFine 是否与某个 Forge 或 NeoForge 兼容
     Public Shared Function IsOptiFineSuitForForge(OptiFine As DlOptiFineListEntry, Forge As DlForgelikeEntry) As Boolean
         If Forge.Inherit <> OptiFine.Inherit Then Return False '不是同一个大版本
-        If OptiFine.RequiredForgeVersion Is Nothing Then Return False '不兼容 Forge
-        If String.IsNullOrWhiteSpace(OptiFine.RequiredForgeVersion) Then Return True '#4183
-        Dim Required As String = OptiFine.RequiredForgeVersion.Trim
+        Dim Required = If(Forge.IsNeoForge, OptiFine.RequiredNeoForgeVersion, OptiFine.RequiredForgeVersion)
+        If Required Is Nothing Then Return False '不兼容当前选中的 Forge 或 NeoForge
+        If String.IsNullOrWhiteSpace(Required) Then Return True '#4183
         If Required.Contains(".") Then 'XX.X.XXX
-            Return McUtils.CompareVersion(Forge.Version.ToString, Required) = 0
+            Return McUtils.CompareVersion(Forge.VersionName, Required) = 0
+        Else 'XXXX
+            Return Forge.VersionName.BeforeFirst("-").AfterLast(".") = Required
         End If
-        '【PCL TB】OptiFine 官方源现在会返回 "Neo119" 这类带 Neo 前缀的构建号，
-        '表示兼容 NeoForge。旧代码直接把字符串和 Integer 比较，VB 隐式转换会抛
-        'InvalidCastException（从字符串 "Neo119" 到 Double 的转换无效），导致
-        'Forge 版本列表可视化崩溃。这里显式区分 NeoForge / Forge，并用 TryParse 兜底。
-        Dim IsNeoRequired As Boolean = Required.StartsWith("Neo", StringComparison.OrdinalIgnoreCase)
-        Dim BuildText As String = If(IsNeoRequired, Required.Substring(3), Required)
-        Dim Build As Integer = 0
-        If Not Integer.TryParse(BuildText, Build) Then Return False '未知格式，安全跳过而不是崩溃
-        'NeoForge 的 OptiFine 只能配 NeoForge；普通 Forge 的只能配 Forge
-        If Forge.IsNeoForge <> IsNeoRequired Then Return False
-        'NeoForge 26.x 构建号在 Revision（26.3.0.119→119）；Legacy 1.20.1 在 Build（19.47.1.99→99）
-        Dim ActualBuild As Integer = If(Forge.IsNeoForge AndAlso Forge.Version.Major < 20, Forge.Version.Build, Forge.Version.Revision)
-        Return ActualBuild = Build
     End Function
 
     '限制展开
@@ -636,8 +631,9 @@
             '获取版本列表
             Dim Versions As New List(Of DlOptiFineListEntry)
             For Each Version As DlOptiFineListEntry In DlOptiFineListLoader.Output.Value
-                If SelectedForge IsNot Nothing AndAlso Not IsOptiFineSuitForForge(Version, SelectedForge) Then Continue For
-                If Version.DisplayName.StartsWithF(VanillaName & " ") Then Versions.Add(Version)
+                If Version.Inherit <> VanillaName Then Continue For
+                If SelectedForgelike IsNot Nothing AndAlso Not IsOptiFineSuitForForge(Version, SelectedForgelike) Then Continue For
+                Versions.Add(Version)
             Next
             If Not Versions.Any() Then Return
             '排序
@@ -661,7 +657,6 @@
     Private Sub OptiFine_Selected(sender As MyListItem, e As EventArgs)
         SelectedOptiFine = sender.Tag
         If SelectedForge IsNot Nothing AndAlso Not IsOptiFineSuitForForge(SelectedOptiFine, SelectedForge) Then SelectedForge = Nothing
-        If SelectedNeoForge IsNot Nothing AndAlso Not IsOptiFineSuitForForge(SelectedOptiFine, SelectedNeoForge) Then SelectedNeoForge = Nothing
         OptiFabric_Loaded()
         Forge_Loaded()
         NeoForge_Loaded()
@@ -820,20 +815,17 @@
         If SelectedFabric IsNot Nothing Then Return "与 Fabric 不兼容"
         '检查 Loader
         If GetLoaderError(LoadNeoForge) IsNot Nothing Then Return GetLoaderError(LoadNeoForge)
-        '【PCL TB】OptiFine 兼容检查：不再一刀切拒绝，逐个版本判断是否有兼容项（如 OptiFine Neo119 配 NeoForge 26.3.0.119）
-        Dim HasAny As Boolean = False
-        Dim HasRequiredVersion As Boolean = False
-        For Each Version As DlNeoForgeListEntry In DlNeoForgeListLoader.Output.Value
-            If Version.Inherit <> VanillaName Then Continue For
-            HasAny = True
-            If SelectedOptiFine Is Nothing Then Return Nothing '未选择 OptiFine，任意版本可用
-            If IsOptiFineSuitForForge(SelectedOptiFine, Version) Then Return Nothing '该 NeoForge 版本可用
-            If SelectedOptiFine.RequiredForgeVersion IsNot Nothing Then HasRequiredVersion = True
-        Next
-        If Not HasAny Then Return "无"
-        If SelectedOptiFine Is Nothing Then Return "无"
-        If HasRequiredVersion Then Return "仅兼容特定版本的 NeoForge"
-        Return "与 OptiFine 不兼容"
+        '检查版本
+        If GetNeoForgeVersions().Any() Then Return Nothing
+        Return If(SelectedOptiFine Is Nothing, "无", "与 OptiFine 不兼容")
+    End Function
+
+    ''' <summary>
+    ''' 获取当前组件选择下支持的 NeoForge 版本列表。
+    ''' </summary>
+    Protected Function GetNeoForgeVersions() As IEnumerable(Of DlNeoForgeListEntry)
+        Return DlNeoForgeListLoader.Output.Value.Where(Function(v) v.Inherit = VanillaName AndAlso
+            (SelectedOptiFine Is Nothing OrElse IsOptiFineSuitForForge(SelectedOptiFine, v)))
     End Function
 
     '限制展开
@@ -848,12 +840,10 @@
         Try
             '获取版本列表
             If DlNeoForgeListLoader.State <> LoadState.Finished Then Return
-            Dim Versions = DlNeoForgeListLoader.Output.Value.Where(Function(v) v.Inherit = VanillaName).ToList
-            '【PCL TB】过滤与已选 OptiFine 不兼容的 NeoForge 版本
-            If SelectedOptiFine IsNot Nothing Then Versions = Versions.Where(Function(v) IsOptiFineSuitForForge(SelectedOptiFine, v)).ToList
-            If Not Versions.Any() Then Return
+            Dim Versions = GetNeoForgeVersions().ToList
             '可视化
             PanNeoForge.Children.Clear()
+            If Not Versions.Any() Then Return
             NeoForgeDownloadListItemPreload(PanNeoForge, Versions, AddressOf NeoForge_Selected, False)
             For Each Version In Versions
                 PanNeoForge.Children.Add(NeoForgeDownloadListItem(Version, AddressOf NeoForge_Selected, False))
@@ -867,7 +857,6 @@
     Private Sub NeoForge_Selected(sender As MyListItem, e As EventArgs)
         SelectedNeoForge = sender.Tag
         CardNeoForge.IsSwapped = True
-        If SelectedOptiFine IsNot Nothing AndAlso Not IsOptiFineSuitForForge(SelectedOptiFine, SelectedNeoForge) Then SelectedOptiFine = Nothing
         OptiFine_Loaded()
         ReloadSelected()
     End Sub

@@ -130,9 +130,9 @@ Public Class MyResourceItem
                 Case FormMain.PageSubType.DownloadShader
                     TargetType = ResourceTypes.Shader
                     TargetInstance = FrmDownloadShader.Content.Loader.Input.GameVersion
-                Case FormMain.PageSubType.DownloadWorld
+                Case FormMain.PageSubType.DownloadMap
                     TargetType = ResourceTypes.Map
-                    TargetInstance = FrmDownloadWorld.Content.Loader.Input.GameVersion
+                    TargetInstance = FrmDownloadMap.Content.Loader.Input.GameVersion
                 Case FormMain.PageSubType.DownloadFavorite
                     TargetType = ResourceTypes.Any
             End Select

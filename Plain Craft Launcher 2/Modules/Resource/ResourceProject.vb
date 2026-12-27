@@ -38,6 +38,19 @@ Public Class ResourceProject
     ''' </summary>
     Public ReadOnly Description As String
     ''' <summary>
+    ''' 描述的中文译文。
+    ''' 尚未获取到译文时为 Nothing，此时列表显示英文原文。
+    ''' </summary>
+    Public ChineseDescription As String
+    Public Event InfoUpdated(sender As Object, e As EventArgs) '信息更新事件
+    ''' <summary>
+    ''' 设置中文译文，并触发 <see cref="InfoUpdated"/> 事件。
+    ''' </summary>
+    Public Sub SetTranslation(Text As String)
+        ChineseDescription = Text
+        RunInUi(Sub() RaiseEvent InfoUpdated(Me, EventArgs.Empty))
+    End Sub
+    ''' <summary>
     ''' 来源网站的工程页面网址。确保格式一定标准。
     ''' CurseForge：https://www.curseforge.com/minecraft/mc-mods/jei
     ''' Modrinth：https://modrinth.com/mod/technical-enchant
@@ -83,7 +96,7 @@ Public Class ResourceProject
     ''' <summary>
     ''' 关联的数据库条目。若为 Nothing 则没有。
     ''' </summary>
-    Private Property WikiEntry As WikiEntry
+    Public Property WikiEntry As WikiEntry
         Get
             If Not LoadedDatabase Then
                 LoadedDatabase = True
@@ -174,7 +187,7 @@ Public Class ResourceProject
                 ElseIf Website.Contains("/shaders/") Then
                     Types = ResourceTypes.Shader
                 ElseIf Website.Contains("/worlds/") Then
-                    Types = ResourceTypes.Map '【PCL TB】CurseForge 世界项目（classId=17）
+                    Types = ResourceTypes.Map
                 Else
                     Types = ResourceTypes.DataPack
                 End If
@@ -264,6 +277,14 @@ Public Class ResourceProject
                         Case 6553 : Tags.Add("写实风")
                         Case 6554 : Tags.Add("幻想风")
                         Case 6555 : Tags.Add("原版风")
+                            '地图
+                        Case 248 : Tags.Add("冒险")
+                        Case 249 : Tags.Add("建筑")
+                        Case 250 : Tags.Add("小游戏")
+                        Case 251 : Tags.Add("跑酷")
+                        Case 252 : Tags.Add("解谜")
+                        Case 253 : Tags.Add("生存")
+                        Case 4464 : Tags.Add("需要 Mod")
                             '数据包
                         Case 6948 : Tags.Add("冒险")
                         Case 6949 : Tags.Add("幻想")
@@ -296,7 +317,6 @@ Public Class ResourceProject
                     Case "modpack" : Types = ResourceTypes.ModPack
                     Case "resourcepack" : Types = ResourceTypes.ResourcePack
                     Case "shader" : Types = ResourceTypes.Shader
-                    Case "world" : Types = ResourceTypes.Map '【PCL TB】Modrinth 的地图项目类型
                     Case Else : Types = ResourceTypes.Mod 'Modrinth 将数据包标为 Mod，但 categories 字段里有 datapack
                 End Select
                 'Tags & ModLoaders
@@ -537,8 +557,9 @@ Public Class ResourceProject
                 NewItem.SubTitle = Titles.SubTitle
             End If
             NewItem.Tags = Tags
+            '注册事件
             NewItem.RefreshFavorite() '【PCL TB】初始化收藏按钮状态
-            NewItem.Description = Description.ReplaceLineEndings("")
+            NewItem.Description = If(ChineseDescription, Description)?.ReplaceLineEndings("")
             '下边栏
             If Not ShowMcVersionDesc AndAlso Not ShowLoaderDesc Then
                 '全部隐藏

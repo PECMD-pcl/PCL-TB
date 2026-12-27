@@ -11,6 +11,10 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 423 Then 'PCL TB 2.99.2.0-TB3
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "跟进上游 2.99.2.0 主线：新增地图下载、社区资源简介中文翻译、CurseForge 下载修复"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "修复：OptiFine 与 NeoForge 版本兼容判断（官方支持）"))
+            End If
             If LastVersion < 421 Then 'PCL TB 2.99.1.1-TB3
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：联机好友列表（房间成员 + 本地好友），可在联机设置切换页面"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "新增：CE 风格独立投影原理图页，支持 litematic/schematic 预览"))
@@ -132,6 +136,9 @@ Public Class FormMain
             '3：BUG+ IMP* FEAT-
             '2：BUG* IMP-
             '1：BUG-
+            If LastVersion < 424 Then 'Snapshot 2.99.2.0-TB3
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "主线版本跟进至 2.99.2.0"))
+            End If
             If LastVersion < 422 Then 'Snapshot 2.99.1.1-TB3
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "主线版本更新至 2.99.1.1，新增联机好友列表与投影原理图功能"))
             End If
@@ -1292,7 +1299,7 @@ Public Class FormMain
         DownloadDataPack = 4
         DownloadResourcePack = 5
         DownloadShader = 6
-        DownloadWorld = 7
+        DownloadMap = 7
         DownloadFavorite = 8
         SetupLaunch = 0
         SetupLink = 1
